@@ -13,7 +13,7 @@
         <p class="mb-2 text-xs font-semibold tracking-[0.18em] text-blue-100">DMS TASK MATCHING</p>
         <h1 class="text-2xl font-bold md:text-3xl">上传表格并确认任务</h1>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
-            先选择调度日并上传 DMS 表格，再按司机和目的地逐一确认 MT 编码。
+            上传后会保存全部 DMS 任务，再按司机和目的地逐一确认 MT 编码。
         </p>
     </header>
 
@@ -44,9 +44,10 @@
         {% if results %}
         <div class="mb-7 flex flex-col justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-5 md:flex-row md:items-center">
             <div>
-                <p class="font-semibold text-blue-950">表格读取完成</p>
+                <p class="font-semibold text-blue-950">表格已保存</p>
                 <p class="mt-1 text-sm text-blue-800">
                     {{ results.record_date }} 调度日 · 找到 {{ results.tasks|length }} 条 DMS 任务 ·
+                    新增 {{ results.import.inserted }} 条，更新 {{ results.import.updated }} 条 ·
                     {{ results.pending_checkins|length }} 位司机待确认
                 </p>
             </div>
@@ -83,10 +84,27 @@
                 </details>
                 <button type="submit"
                         class="rounded-lg bg-blue-600 px-7 py-3 font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                    上传并读取表格
+                    上传、保存并读取
                 </button>
             </div>
         </form>
+    </div>
+</section>
+
+<section class="mt-6 overflow-hidden rounded-2xl bg-slate-900 text-white shadow-sm">
+    <div class="flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+        <div>
+            <p class="text-xs font-semibold tracking-[0.16em] text-blue-300">ANALYSIS EXPORT</p>
+            <h2 class="mt-2 text-xl font-bold">把数据带到其他电脑分析</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                导出全部已保存的 DMS 任务、Check-in、司机评分、供应商汇总和上传记录。
+                文件不包含电话号码、驾照照片或照片路径。
+            </p>
+        </div>
+        <a href="{{ url_for('export_analysis') }}"
+           class="inline-flex shrink-0 items-center justify-center rounded-lg bg-white px-5 py-3 font-semibold text-slate-900 shadow-sm hover:bg-blue-50 hover:text-blue-700">
+            导出分析数据（Excel）
+        </a>
     </div>
 </section>
 
@@ -137,11 +155,11 @@
                             <select name="task_{{ checkin.id }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                 <option value="">暂不确认</option>
                                 {% for task in results.tasks if checkin.route and checkin.route in task.destination %}
-                                <option value="{{ task.task_id }}||{{ task.departure_time }}">{{ task.task_id }} · {{ task.destination }} · {{ task.carrier or '-' }} · 发车 {{ task.departure_time }} · 车牌 {{ task.truck or '-' }}{% if task.trailer %} / Trailer {{ task.trailer }}{% endif %}</option>
+                                <option value="{{ task.task_id }}||{{ task.arrival_time }}||{{ task.departure_time }}">{{ task.task_id }} · {{ task.destination }} · {{ task.carrier or '-' }} · 到达 {{ task.arrival_time }} · 发车 {{ task.departure_time }} · 车牌 {{ task.truck or '-' }}{% if task.trailer %} / Trailer {{ task.trailer }}{% endif %}</option>
                                 {% endfor %}
                                 <optgroup label="其他线路（需要时展开选择）">
                                     {% for task in results.tasks if not checkin.route or checkin.route not in task.destination %}
-                                    <option value="{{ task.task_id }}||{{ task.departure_time }}">{{ task.task_id }} · {{ task.destination }} · {{ task.carrier or '-' }} · 发车 {{ task.departure_time }} · 车牌 {{ task.truck or '-' }}{% if task.trailer %} / Trailer {{ task.trailer }}{% endif %}</option>
+                                    <option value="{{ task.task_id }}||{{ task.arrival_time }}||{{ task.departure_time }}">{{ task.task_id }} · {{ task.destination }} · {{ task.carrier or '-' }} · 到达 {{ task.arrival_time }} · 发车 {{ task.departure_time }} · 车牌 {{ task.truck or '-' }}{% if task.trailer %} / Trailer {{ task.trailer }}{% endif %}</option>
                                     {% endfor %}
                                 </optgroup>
                             </select>

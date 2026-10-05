@@ -8,6 +8,16 @@ import config
 
 
 OPERATIONAL_DAY_CUTOFF_HOUR = 3
+ASSUMED_ON_TIME_NOTE = '到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。'
+
+DEFAULT_CARRIERS = {
+    'HHX': ('HHX', 'HHX EXPRESS INC.', 'HHX EXPRESS INC'),
+    'MAP': ('MAP', 'Map Transit LLC', 'MAP TRANSIT LLC'),
+    'Cargo Convoy Inc': (
+        'Cargo Convoy Inc', 'Cargo Convoy', 'CARGO CONVOY INC.', 'CARGO CONVOY',
+    ),
+    'Freight Tec': ('Freight Tec', 'FreightTec', 'FREIGHT TEC', 'FREIGHT TEC INC.'),
+}
 
 
 def get_operational_date(current_time=None):
@@ -127,11 +137,70 @@ def init_db():
                 applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (checkin_id) REFERENCES checkins(id)
             );
-            
-            -- 只保留 HHX 和 MAP
-            INSERT OR IGNORE INTO carriers (name) VALUES ('HHX');
-            INSERT OR IGNORE INTO carriers (name) VALUES ('MAP');
+
+            -- DMS 中同一供应商可能使用不同拼写；统一到标准供应商。
+            CREATE TABLE IF NOT EXISTS carrier_aliases (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                carrier_id INTEGER NOT NULL,
+                alias TEXT NOT NULL,
+                alias_key TEXT UNIQUE NOT NULL,
+                FOREIGN KEY (carrier_id) REFERENCES carriers(id)
+            );
+
+            -- 每次 DMS 上传均保留批次记录，便于导出时追溯来源。
+            CREATE TABLE IF NOT EXISTS dms_import_batches (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                operational_date DATE NOT NULL,
+                filename TEXT DEFAULT '',
+                row_count INTEGER DEFAULT 0,
+                inserted_count INTEGER DEFAULT 0,
+                updated_count INTEGER DEFAULT 0,
+                imported_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+
+            -- 保存全部 DMS 任务；没有 Check-in 或司机姓名的供应商任务也不会丢失。
+            CREATE TABLE IF NOT EXISTS dms_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id TEXT UNIQUE NOT NULL,
+                batch_id INTEGER,
+                operational_date DATE NOT NULL,
+                task_name TEXT DEFAULT '',
+                route_name TEXT DEFAULT '',
+                destination TEXT DEFAULT '',
+                carrier_raw TEXT DEFAULT '',
+                carrier_id INTEGER,
+                transport_status TEXT DEFAULT '',
+                vehicle_type TEXT DEFAULT '',
+                truck TEXT DEFAULT '',
+                trailer TEXT DEFAULT '',
+                scheduled_arrival TEXT DEFAULT '',
+                actual_arrival TEXT DEFAULT '',
+                scheduled_departure TEXT DEFAULT '',
+                actual_departure TEXT DEFAULT '',
+                matched_checkin_id INTEGER,
+                source_filename TEXT DEFAULT '',
+                imported_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (batch_id) REFERENCES dms_import_batches(id),
+                FOREIGN KEY (carrier_id) REFERENCES carriers(id),
+                FOREIGN KEY (matched_checkin_id) REFERENCES checkins(id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_dms_tasks_date ON dms_tasks(operational_date);
+            CREATE INDEX IF NOT EXISTS idx_dms_tasks_carrier ON dms_tasks(carrier_id);
+            CREATE INDEX IF NOT EXISTS idx_dms_tasks_checkin ON dms_tasks(matched_checkin_id);
         ''')
+
+        for carrier_name, aliases in DEFAULT_CARRIERS.items():
+            conn.execute('INSERT OR IGNORE INTO carriers (name) VALUES (?)', (carrier_name,))
+            carrier_id = conn.execute(
+                'SELECT id FROM carriers WHERE name = ?', (carrier_name,)
+            ).fetchone()['id']
+            for alias in aliases:
+                conn.execute('''
+                    INSERT OR IGNORE INTO carrier_aliases (carrier_id, alias, alias_key)
+                    VALUES (?, ?, ?)
+                ''', (carrier_id, alias, normalize_carrier_name(alias)))
 
         # 兼容已存在的数据库：SQLite 的 CREATE TABLE 不会自动补齐新字段。
         columns = {row['name'] for row in conn.execute('PRAGMA table_info(checkins)')}
@@ -171,6 +240,11 @@ def init_db():
 
 def normalize_driver_name(name):
     """Normalize punctuation, spaces and letter case for historical-name matching."""
+    return ''.join(char.casefold() for char in str(name or '') if char.isalnum())
+
+
+def normalize_carrier_name(name):
+    """Normalize supplier names so DMS punctuation and spacing do not split one carrier."""
     return ''.join(char.casefold() for char in str(name or '') if char.isalnum())
 
 
@@ -260,8 +334,13 @@ def import_historical_seed(seed_path=None):
                         arrival_time = CASE WHEN COALESCE(arrival_time, '') = '' THEN ? ELSE arrival_time END,
                         late_minutes = COALESCE(late_minutes, ?),
                         notes = CASE WHEN COALESCE(notes, '') = '' THEN ? ELSE notes END,
+                        dms_task_id = CASE WHEN COALESCE(dms_task_id, '') = '' THEN ? ELSE dms_task_id END,
                         source_record_key = CASE WHEN COALESCE(source_record_key, '') = '' THEN ? ELSE source_record_key END,
                         needs_return_cargo = CASE WHEN ? = 1 THEN 1 ELSE needs_return_cargo END,
+                        return_cargo_status = CASE
+                            WHEN COALESCE(return_cargo_status, '') = '' THEN ?
+                            ELSE return_cargo_status
+                        END,
                         dms_match_confirmed = CASE WHEN ? = 1 THEN 1 ELSE dms_match_confirmed END,
                         score_given = COALESCE(score_given, ?)
                     WHERE id = ?
@@ -275,8 +354,10 @@ def import_historical_seed(seed_path=None):
                     arrival_time,
                     late_minutes,
                     str(record.get('notes') or ''),
+                    task_id,
                     record_key,
                     int(bool(record.get('needs_return_cargo'))),
+                    str(record.get('return_cargo_status') or ''),
                     int(bool(task_id)),
                     float(record.get('score_given', 100.0)),
                     existing_task['id'],
@@ -352,8 +433,8 @@ def import_historical_seed(seed_path=None):
                     date, driver_id, carrier_id, dms_task_id, source_record_key,
                     dms_match_confirmed, route, scheduled_time, arrival_time,
                     departure_time, truck, dock, notes, needs_return_cargo,
-                    route_ok, late_minutes, score_given
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    return_cargo_status, route_ok, late_minutes, score_given
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
                 record_date,
                 driver_id,
@@ -369,6 +450,7 @@ def import_historical_seed(seed_path=None):
                 str(record.get('dock') or ''),
                 str(record.get('notes') or ''),
                 int(bool(record.get('needs_return_cargo'))),
+                str(record.get('return_cargo_status') or ''),
                 int(bool(record.get('route_ok', 1))),
                 calculate_late_minutes(
                     str(record.get('scheduled_time') or ''),
@@ -415,10 +497,39 @@ def import_historical_seed(seed_path=None):
                 carrier_id = cursor.lastrowid
                 carrier_ids[carrier_name.casefold()] = carrier_id
 
+            # Most DMS exports do not include a reliable driver name. A shared
+            # correction can therefore explicitly replace the existing task's
+            # driver while still being applied only once.
+            target_driver_id = None
+            if checkin is None or update.get('authoritative_driver'):
+                lookup_names = [driver_name] + list(aliases.get(driver_name) or [])
+                target_driver_id = next(
+                    (driver_ids.get(normalize_driver_name(name)) for name in lookup_names
+                     if driver_ids.get(normalize_driver_name(name)) is not None),
+                    None,
+                )
+                if target_driver_id is None:
+                    route = str(update.get('route') or '').strip()
+                    phone = str(update.get('phone') or '').strip()
+                    cursor = conn.execute('''
+                        INSERT INTO drivers (name, phone, carrier_id, usual_routes)
+                        VALUES (?, ?, ?, ?)
+                    ''', (driver_name, phone, carrier_id, route))
+                    target_driver_id = cursor.lastrowid
+                    driver_ids[normalize_driver_name(driver_name)] = target_driver_id
+                    driver_rows[target_driver_id] = {
+                        'id': target_driver_id,
+                        'name': driver_name,
+                        'phone': phone,
+                        'carrier_id': carrier_id,
+                        'usual_routes': route,
+                    }
+
             if checkin is not None:
                 checkin = dict(checkin)
                 checkin_id = checkin['id']
-                driver_id = checkin['driver_id']
+                previous_driver_id = checkin['driver_id']
+                driver_id = target_driver_id or checkin['driver_id']
                 scheduled_time = str(update.get('scheduled_time') or '')
                 arrival_time = str(update.get('arrival_time') or '')
                 effective_scheduled = str(checkin.get('scheduled_time') or scheduled_time)
@@ -451,6 +562,7 @@ def import_historical_seed(seed_path=None):
 
                 fields = {
                     'date': record_date,
+                    'driver_id': driver_id,
                     'route': str(checkin.get('route') or update.get('route') or ''),
                     'scheduled_time': effective_scheduled,
                     'arrival_time': effective_arrival,
@@ -461,7 +573,16 @@ def import_historical_seed(seed_path=None):
                 }
                 if checkin.get('score_given') is None:
                     fields['score_given'] = float(update.get('score_given', 100.0))
-                if update.get('authoritative_score') and can_apply_authoritative_score:
+                if update.get('authoritative_return_cargo'):
+                    fields.update({
+                        'needs_return_cargo': int(bool(update.get('needs_return_cargo'))),
+                        'return_cargo_status': str(update.get('return_cargo_status') or ''),
+                    })
+                if update.get('authoritative_carrier'):
+                    fields['carrier_id'] = carrier_id
+                if update.get('authoritative_score') and (
+                    can_apply_authoritative_score or update.get('force_authoritative_score')
+                ):
                     fields.update({
                         'score_given': float(update.get('score_given', 100.0)),
                         'manual_deduction': float(update.get('manual_deduction') or 0),
@@ -473,29 +594,11 @@ def import_historical_seed(seed_path=None):
                     f'UPDATE checkins SET {assignments} WHERE id = ?',
                     list(fields.values()) + [checkin_id],
                 )
+                if previous_driver_id != driver_id:
+                    affected_driver_ids.add(previous_driver_id)
             else:
-                lookup_names = [driver_name] + list(aliases.get(driver_name) or [])
-                driver_id = next(
-                    (driver_ids.get(normalize_driver_name(name)) for name in lookup_names
-                     if driver_ids.get(normalize_driver_name(name)) is not None),
-                    None,
-                )
+                driver_id = target_driver_id
                 route = str(update.get('route') or '').strip()
-                phone = str(update.get('phone') or '').strip()
-                if driver_id is None:
-                    cursor = conn.execute('''
-                        INSERT INTO drivers (name, phone, carrier_id, usual_routes)
-                        VALUES (?, ?, ?, ?)
-                    ''', (driver_name, phone, carrier_id, route))
-                    driver_id = cursor.lastrowid
-                    driver_ids[normalize_driver_name(driver_name)] = driver_id
-                    driver_rows[driver_id] = {
-                        'id': driver_id,
-                        'name': driver_name,
-                        'phone': phone,
-                        'carrier_id': carrier_id,
-                        'usual_routes': route,
-                    }
 
                 scheduled_time = str(update.get('scheduled_time') or '')
                 arrival_time = str(update.get('arrival_time') or '')
@@ -503,9 +606,10 @@ def import_historical_seed(seed_path=None):
                     INSERT INTO checkins (
                         date, driver_id, carrier_id, dms_task_id, source_record_key,
                         dms_match_confirmed, route, scheduled_time, arrival_time,
-                        notes, route_ok, late_minutes, manual_deduction,
+                        notes, needs_return_cargo, return_cargo_status,
+                        route_ok, late_minutes, manual_deduction,
                         manual_deduction_category, manual_deduction_reason, score_given
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     record_date,
                     driver_id,
@@ -517,6 +621,8 @@ def import_historical_seed(seed_path=None):
                     scheduled_time,
                     arrival_time,
                     str(update.get('notes') or ''),
+                    int(bool(update.get('needs_return_cargo'))),
+                    str(update.get('return_cargo_status') or ''),
                     int(bool(update.get('route_ok', 1))),
                     calculate_late_minutes(scheduled_time, arrival_time),
                     float(update.get('manual_deduction') or 0),
@@ -544,6 +650,9 @@ def import_historical_seed(seed_path=None):
             affected_driver_ids.add(driver_id)
             updates_applied += 1
 
+    arrival_times_backfilled = backfill_completed_on_time_arrivals()
+    wait_times_updated = recalculate_all_wait_times()
+
     for driver_id in affected_driver_ids:
         recalculate_driver_score(driver_id)
 
@@ -554,6 +663,8 @@ def import_historical_seed(seed_path=None):
         'updates_applied': updates_applied,
         'updates_existing': updates_existing,
         'updates_total': len(chat_updates),
+        'arrival_times_backfilled': arrival_times_backfilled,
+        'wait_times_updated': wait_times_updated,
     }
 
 
@@ -586,6 +697,207 @@ def update_carrier(carrier_id, **kwargs):
     fields = ', '.join(f'{k} = ?' for k in kwargs.keys())
     with get_db() as conn:
         conn.execute(f'UPDATE carriers SET {fields} WHERE id = ?', list(kwargs.values()) + [carrier_id])
+
+
+def _resolve_carrier_id(conn, carrier_name, create_if_missing=True):
+    """Resolve a raw DMS supplier name through canonical names and aliases."""
+    carrier_name = str(carrier_name or '').strip()
+    if not carrier_name:
+        return None
+
+    alias_key = normalize_carrier_name(carrier_name)
+    alias = conn.execute(
+        'SELECT carrier_id FROM carrier_aliases WHERE alias_key = ?',
+        (alias_key,),
+    ).fetchone()
+    if alias:
+        return alias['carrier_id']
+
+    carrier = conn.execute(
+        'SELECT id FROM carriers WHERE lower(name) = lower(?)',
+        (carrier_name,),
+    ).fetchone()
+    if carrier:
+        carrier_id = carrier['id']
+    elif create_if_missing:
+        cursor = conn.execute('INSERT INTO carriers (name) VALUES (?)', (carrier_name,))
+        carrier_id = cursor.lastrowid
+    else:
+        return None
+
+    conn.execute('''
+        INSERT OR IGNORE INTO carrier_aliases (carrier_id, alias, alias_key)
+        VALUES (?, ?, ?)
+    ''', (carrier_id, carrier_name, alias_key))
+    return carrier_id
+
+
+def import_dms_tasks(operational_date, filename, tasks):
+    """Persist every parsed DMS task, including tasks without a driver Check-in."""
+    operational_date = (
+        operational_date.isoformat()
+        if hasattr(operational_date, 'isoformat')
+        else str(operational_date)
+    )
+    filename = str(filename or '')
+    tasks = list(tasks or [])
+    inserted = 0
+    updated = 0
+    now = datetime.now().isoformat(timespec='seconds')
+
+    with get_db() as conn:
+        batch = conn.execute('''
+            INSERT INTO dms_import_batches (operational_date, filename, row_count, imported_at)
+            VALUES (?, ?, ?, ?)
+        ''', (operational_date, filename, len(tasks), now))
+        batch_id = batch.lastrowid
+
+        for task in tasks:
+            task_id = str(task.get('task_id') or '').strip()
+            if not task_id:
+                continue
+            carrier_raw = str(task.get('carrier') or '').strip()
+            carrier_id = _resolve_carrier_id(conn, carrier_raw)
+            matched_checkin = conn.execute('''
+                SELECT id FROM checkins
+                WHERE dms_task_id = ?
+                ORDER BY dms_match_confirmed DESC, id DESC
+                LIMIT 1
+            ''', (task_id,)).fetchone()
+            matched_checkin_id = matched_checkin['id'] if matched_checkin else None
+            existing = conn.execute(
+                'SELECT id FROM dms_tasks WHERE task_id = ?', (task_id,)
+            ).fetchone()
+            values = (
+                batch_id,
+                operational_date,
+                str(task.get('task_name') or ''),
+                str(task.get('route_name') or ''),
+                str(task.get('destination') or ''),
+                carrier_raw,
+                carrier_id,
+                str(task.get('transport_status') or ''),
+                str(task.get('vehicle_type') or ''),
+                str(task.get('truck') or ''),
+                str(task.get('trailer') or ''),
+                str(task.get('scheduled_arrival') or ''),
+                str(task.get('arrival_time') or ''),
+                str(task.get('scheduled_departure') or ''),
+                str(task.get('departure_time') or ''),
+                matched_checkin_id,
+                filename,
+                now,
+            )
+            if existing:
+                conn.execute('''
+                    UPDATE dms_tasks
+                    SET batch_id = ?, operational_date = ?, task_name = ?, route_name = ?,
+                        destination = ?, carrier_raw = ?, carrier_id = ?, transport_status = ?,
+                        vehicle_type = ?, truck = ?, trailer = ?, scheduled_arrival = ?,
+                        actual_arrival = ?, scheduled_departure = ?, actual_departure = ?,
+                        matched_checkin_id = COALESCE(?, matched_checkin_id),
+                        source_filename = ?, updated_at = ?
+                    WHERE task_id = ?
+                ''', values + (task_id,))
+                updated += 1
+            else:
+                conn.execute('''
+                    INSERT INTO dms_tasks (
+                        batch_id, operational_date, task_name, route_name, destination,
+                        carrier_raw, carrier_id, transport_status, vehicle_type, truck,
+                        trailer, scheduled_arrival, actual_arrival, scheduled_departure,
+                        actual_departure, matched_checkin_id, source_filename, updated_at,
+                        task_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', values + (task_id,))
+                inserted += 1
+
+        conn.execute('''
+            UPDATE dms_import_batches
+            SET inserted_count = ?, updated_count = ?
+            WHERE id = ?
+        ''', (inserted, updated, batch_id))
+
+    return {
+        'batch_id': batch_id,
+        'row_count': len(tasks),
+        'inserted': inserted,
+        'updated': updated,
+    }
+
+
+def link_dms_task_to_checkin(task_id, checkin_id):
+    with get_db() as conn:
+        conn.execute(
+            'UPDATE dms_tasks SET matched_checkin_id = ?, updated_at = ? WHERE task_id = ?',
+            (checkin_id, datetime.now().isoformat(timespec='seconds'), task_id),
+        )
+
+
+def get_dms_tasks_for_export():
+    with get_db() as conn:
+        rows = conn.execute('''
+            SELECT dt.operational_date, dt.task_id, dt.task_name, dt.route_name,
+                   dt.destination, COALESCE(c.name, dt.carrier_raw) AS carrier_name,
+                   dt.carrier_raw, dt.transport_status, dt.vehicle_type, dt.truck,
+                   dt.trailer, dt.scheduled_arrival, dt.actual_arrival,
+                   dt.scheduled_departure, dt.actual_departure,
+                   CASE WHEN dt.matched_checkin_id IS NULL THEN '未匹配' ELSE '已匹配' END AS match_status,
+                   d.name AS driver_name, ch.score_given, ch.late_minutes,
+                   ch.wait_minutes, ch.route_ok, ch.needs_return_cargo,
+                   ch.return_cargo_status, ch.manual_deduction,
+                   ch.manual_deduction_category, ch.manual_deduction_reason,
+                   dt.source_filename, dt.imported_at, dt.updated_at
+            FROM dms_tasks dt
+            LEFT JOIN carriers c ON c.id = dt.carrier_id
+            LEFT JOIN checkins ch ON ch.id = dt.matched_checkin_id
+            LEFT JOIN drivers d ON d.id = ch.driver_id
+            ORDER BY dt.operational_date, dt.task_id
+        ''').fetchall()
+        return [dict(row) for row in rows]
+
+
+def get_checkins_for_export():
+    with get_db() as conn:
+        rows = conn.execute('''
+            SELECT ch.date, ch.dms_task_id, d.name AS driver_name,
+                   c.name AS carrier_name, ch.route, ch.truck, ch.dock,
+                   ch.scheduled_time, ch.arrival_time, ch.departure_time,
+                   ch.wait_minutes, ch.late_minutes, ch.needs_return_cargo,
+                   ch.return_cargo_status, ch.route_ok, ch.manual_deduction,
+                   ch.manual_deduction_category, ch.manual_deduction_reason,
+                   ch.score_given, ch.notes, ch.dms_match_confirmed,
+                   ch.created_at, ch.updated_at
+            FROM checkins ch
+            JOIN drivers d ON d.id = ch.driver_id
+            LEFT JOIN carriers c ON c.id = ch.carrier_id
+            ORDER BY ch.date, ch.arrival_time, ch.id
+        ''').fetchall()
+        return [dict(row) for row in rows]
+
+
+def get_drivers_for_export():
+    with get_db() as conn:
+        rows = conn.execute('''
+            SELECT d.name AS driver_name, c.name AS carrier_name, d.usual_routes,
+                   d.status, d.auto_score, d.score AS current_score, d.manual_score,
+                   d.manual_score_reason, d.manual_score_updated_at, d.created_at
+            FROM drivers d
+            LEFT JOIN carriers c ON c.id = d.carrier_id
+            ORDER BY c.name, d.name
+        ''').fetchall()
+        return [dict(row) for row in rows]
+
+
+def get_import_batches_for_export():
+    with get_db() as conn:
+        rows = conn.execute('''
+            SELECT operational_date, filename, row_count, inserted_count,
+                   updated_count, imported_at
+            FROM dms_import_batches
+            ORDER BY imported_at DESC, id DESC
+        ''').fetchall()
+        return [dict(row) for row in rows]
 
 
 # ========== 司机 ==========
@@ -759,6 +1071,10 @@ def create_checkin(driver_id, carrier_id=None, scheduled_time='', arrival_time='
 
 def delete_checkin(checkin_id):
     with get_db() as conn:
+        conn.execute(
+            'UPDATE dms_tasks SET matched_checkin_id = NULL WHERE matched_checkin_id = ?',
+            (checkin_id,),
+        )
         cursor = conn.execute('DELETE FROM checkins WHERE id = ?', (checkin_id,))
         return cursor.rowcount > 0
 
@@ -766,7 +1082,9 @@ def delete_checkin(checkin_id):
 def update_checkin(checkin_id, **kwargs):
     if not kwargs:
         return
-    
+
+    checkin = None
+
     # 如果更新了时间，重新计算迟到
     if 'scheduled_time' in kwargs or 'arrival_time' in kwargs:
         checkin = get_checkin(checkin_id)
@@ -775,7 +1093,14 @@ def update_checkin(checkin_id, **kwargs):
         late = calculate_late_minutes(scheduled, arrival)
         if late is not None:
             kwargs['late_minutes'] = late
-    
+
+    # 等待时间是派生数据：到达或发车时间任一变更都必须同步。
+    if 'arrival_time' in kwargs or 'departure_time' in kwargs:
+        checkin = checkin or get_checkin(checkin_id)
+        arrival = kwargs.get('arrival_time', checkin.get('arrival_time', ''))
+        departure = kwargs.get('departure_time', checkin.get('departure_time', ''))
+        kwargs['wait_minutes'] = calculate_wait_time(arrival, departure)
+
     kwargs['updated_at'] = datetime.now().isoformat()
     fields = ', '.join(f'{k} = ?' for k in kwargs.keys())
     with get_db() as conn:
@@ -894,11 +1219,121 @@ def calculate_wait_time(arrival_time, departure_time):
         
         diff = d_total - a_total
         if diff < 0:
-            diff += 1440  # 跨天
+            # 只有时钟相差超过 12 小时时才视为跨午夜。
+            # 例如 23:30 到达、00:15 发车 = 45 分钟；
+            # 18:00 到达、17:57 发车则是时间数据矛盾，不会误算成 23 小时 57 分。
+            if -diff <= 720:
+                return None
+            diff += 1440
             
         return diff
     except:
         return None
+
+
+def infer_required_arrival_time(route, driver_name='', truck='', needs_return_cargo=False):
+    """Infer the normal check-in appointment for completed historical tasks.
+
+    These defaults are only used when both scheduled and actual arrival times
+    are missing. Explicit Check-in entries and chat-confirmed times always win.
+    """
+    route = str(route or '').upper().replace('01', '').strip()
+    driver_key = normalize_driver_name(driver_name)
+    truck = str(truck or '').upper().replace(' ', '')
+
+    if route == 'RIC':
+        if driver_key == normalize_driver_name('Darrell Peoples'):
+            return '17:00'
+        if driver_key == normalize_driver_name('Johanna Callejas'):
+            return '19:00'
+        return '19:30' if needs_return_cargo else '19:00'
+
+    if route == 'ORF':
+        if needs_return_cargo:
+            return '20:00'
+        return '18:00' if '53' in truck else '19:30'
+
+    if route == 'IAD':
+        if driver_key == normalize_driver_name('Ding Wenyuan'):
+            return '18:00'
+        if driver_key == normalize_driver_name('Zhang Xinxi'):
+            return '20:00'
+        return '18:30'
+
+    if route == 'DCA':
+        if driver_key == normalize_driver_name('Mike'):
+            return '18:00'
+        return '20:00'
+
+    return ''
+
+
+def backfill_completed_on_time_arrivals():
+    """Fill missing arrival times for completed tasks confirmed as on time.
+
+    A task must already have an actual departure time. This prevents an active
+    Check-in from being marked arrived before the driver is physically present.
+    """
+    updated = 0
+    with get_db() as conn:
+        records = conn.execute('''
+            SELECT ch.id, ch.route, ch.truck, ch.needs_return_cargo,
+                   ch.scheduled_time, ch.notes, d.name AS driver_name
+            FROM checkins ch
+            JOIN drivers d ON d.id = ch.driver_id
+            WHERE COALESCE(ch.arrival_time, '') = ''
+              AND COALESCE(ch.departure_time, '') <> ''
+        ''').fetchall()
+        for record in records:
+            arrival_time = str(record['scheduled_time'] or '').strip()
+            if not arrival_time:
+                arrival_time = infer_required_arrival_time(
+                    record['route'],
+                    record['driver_name'],
+                    record['truck'],
+                    bool(record['needs_return_cargo']),
+                )
+            if not arrival_time:
+                continue
+
+            notes = str(record['notes'] or '').strip()
+            if ASSUMED_ON_TIME_NOTE not in notes:
+                notes = f'{notes}\n{ASSUMED_ON_TIME_NOTE}'.strip()
+            conn.execute('''
+                UPDATE checkins
+                SET scheduled_time = CASE
+                        WHEN COALESCE(scheduled_time, '') = '' THEN ?
+                        ELSE scheduled_time
+                    END,
+                    arrival_time = ?, late_minutes = 0, notes = ?,
+                    updated_at = ?
+                WHERE id = ?
+            ''', (arrival_time, arrival_time, notes, datetime.now().isoformat(), record['id']))
+            updated += 1
+    return updated
+
+
+def recalculate_all_wait_times():
+    """根据实际到达和实际发车时间同步历史等待时长。"""
+    updated = 0
+    with get_db() as conn:
+        records = conn.execute('''
+            SELECT id, arrival_time, departure_time, wait_minutes
+            FROM checkins
+            WHERE COALESCE(arrival_time, '') <> ''
+              AND COALESCE(departure_time, '') <> ''
+        ''').fetchall()
+        for record in records:
+            wait_minutes = calculate_wait_time(
+                record['arrival_time'], record['departure_time']
+            )
+            if wait_minutes != record['wait_minutes']:
+                conn.execute(
+                    'UPDATE checkins SET wait_minutes = ?, updated_at = ? WHERE id = ?',
+                    (wait_minutes, datetime.now().isoformat(), record['id']),
+                )
+                updated += 1
+    return updated
 
 
 def recalculate_driver_score(driver_id):

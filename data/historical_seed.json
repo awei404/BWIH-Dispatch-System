@@ -1,9 +1,25 @@
 {
-  "version": "2026-09-10-history-0815-0910-chat",
-  "description": "Historical BWIH dispatch tasks and confirmed on-time chat records provided for shared driver scoring.",
+  "version": "2026-09-15-history-0815-0914-arrivals",
+  "description": "Historical BWIH dispatch tasks through 2026-09-14, including confirmed driver and return-cargo corrections, provided for shared driver scoring.",
   "driver_aliases": {
     "Julius": [
       "Juliu"
+    ],
+    "Devon Walston": [
+      "Devon"
+    ],
+    "Temeeka Williams": [
+      "Teemeeka"
+    ],
+    "Li Xiaoshan": [
+      "Lixiaoshan"
+    ],
+    "Ding Wenyuan": [
+      "Ding Wen Yuan",
+      "Ding,Wenyuan"
+    ],
+    "Bryan Penny": [
+      "Bryan penny"
     ]
   },
   "records": [
@@ -31,7 +47,10 @@
       "departure_time": "19:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-15",
@@ -57,7 +76,10 @@
       "departure_time": "20:15",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-15",
@@ -70,7 +92,10 @@
       "departure_time": "20:37",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-15",
@@ -96,7 +121,10 @@
       "departure_time": "20:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-15",
@@ -135,7 +163,10 @@
       "departure_time": "23:28",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-16",
@@ -161,7 +192,10 @@
       "departure_time": "18:54",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-16",
@@ -187,7 +221,10 @@
       "departure_time": "20:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-16",
@@ -200,7 +237,10 @@
       "departure_time": "21:47",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-16",
@@ -252,7 +292,10 @@
       "departure_time": "22:46",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-16",
@@ -278,7 +321,10 @@
       "departure_time": "23:36",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -304,7 +350,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -317,7 +366,10 @@
       "departure_time": "20:39",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -330,7 +382,10 @@
       "departure_time": "21:09",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -369,7 +424,10 @@
       "departure_time": "21:37",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -382,7 +440,10 @@
       "departure_time": "21:48",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-17",
@@ -408,7 +469,10 @@
       "departure_time": "23:51",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -447,7 +511,10 @@
       "departure_time": "20:20",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -460,7 +527,10 @@
       "departure_time": "20:26",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -473,7 +543,10 @@
       "departure_time": "20:38",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -486,7 +559,10 @@
       "departure_time": "21:13",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -525,7 +601,10 @@
       "departure_time": "22:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-18",
@@ -538,7 +617,10 @@
       "departure_time": "11:59",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -564,7 +646,10 @@
       "departure_time": "19:44",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -590,7 +675,10 @@
       "departure_time": "20:07",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -603,7 +691,10 @@
       "departure_time": "20:31",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -616,7 +707,10 @@
       "departure_time": "20:38",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -655,7 +749,10 @@
       "departure_time": "22:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-19",
@@ -668,7 +765,10 @@
       "departure_time": "11:54",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -707,7 +807,10 @@
       "departure_time": "20:40",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -733,7 +836,10 @@
       "departure_time": "21:17",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -746,7 +852,10 @@
       "departure_time": "21:23",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -759,7 +868,10 @@
       "departure_time": "20:06",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -785,7 +897,10 @@
       "departure_time": "22:06",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-20",
@@ -811,7 +926,10 @@
       "departure_time": "00:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -837,7 +955,10 @@
       "departure_time": "19:55",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -850,7 +971,10 @@
       "departure_time": "20:05",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -876,7 +1000,10 @@
       "departure_time": "20:31",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -889,7 +1016,10 @@
       "departure_time": "20:37",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -915,7 +1045,10 @@
       "departure_time": "22:01",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-21",
@@ -941,7 +1074,10 @@
       "departure_time": "22:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-22",
@@ -980,7 +1116,10 @@
       "departure_time": "21:02",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-22",
@@ -1019,7 +1158,10 @@
       "departure_time": "21:57",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-22",
@@ -1032,7 +1174,10 @@
       "departure_time": "22:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-22",
@@ -1045,7 +1190,10 @@
       "departure_time": "20:25",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-22",
@@ -1084,7 +1232,10 @@
       "departure_time": "00:55",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-23",
@@ -1110,7 +1261,10 @@
       "departure_time": "19:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-23",
@@ -1136,7 +1290,10 @@
       "departure_time": "21:25",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-23",
@@ -1162,7 +1319,10 @@
       "departure_time": "21:59",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-23",
@@ -1188,7 +1348,10 @@
       "departure_time": "22:53",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-23",
@@ -1214,7 +1377,10 @@
       "departure_time": "00:18",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-24",
@@ -1253,7 +1419,10 @@
       "departure_time": "19:38",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-24",
@@ -1279,7 +1448,10 @@
       "departure_time": "20:19",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-24",
@@ -1305,7 +1477,10 @@
       "departure_time": "20:29",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-24",
@@ -1331,7 +1506,10 @@
       "departure_time": "21:11",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-24",
@@ -1344,7 +1522,10 @@
       "departure_time": "00:30",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-25",
@@ -1383,7 +1564,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-25",
@@ -1396,7 +1580,10 @@
       "departure_time": "20:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-25",
@@ -1435,7 +1622,10 @@
       "departure_time": "20:08",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-25",
@@ -1461,7 +1651,10 @@
       "departure_time": "21:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-25",
@@ -1474,7 +1667,10 @@
       "departure_time": "23:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1513,7 +1709,10 @@
       "departure_time": "20:26",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1539,7 +1738,10 @@
       "departure_time": "21:10",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1552,7 +1754,10 @@
       "departure_time": "21:09",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1565,7 +1770,10 @@
       "departure_time": "21:53",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1578,7 +1786,10 @@
       "departure_time": "22:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-26",
@@ -1604,7 +1815,10 @@
       "departure_time": "23:57",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1656,7 +1870,10 @@
       "departure_time": "20:25",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1682,7 +1899,10 @@
       "departure_time": "20:50",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1695,7 +1915,10 @@
       "departure_time": "21:01",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1708,7 +1931,10 @@
       "departure_time": "22:13",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1721,7 +1947,10 @@
       "departure_time": "22:34",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-27",
@@ -1747,7 +1976,10 @@
       "departure_time": "23:45",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1773,7 +2005,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1786,7 +2021,10 @@
       "departure_time": "21:00",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1799,7 +2037,10 @@
       "departure_time": "21:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1825,7 +2066,10 @@
       "departure_time": "19:28",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1851,7 +2095,10 @@
       "departure_time": "22:16",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-28",
@@ -1929,7 +2176,10 @@
       "departure_time": "21:00",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-29",
@@ -1942,7 +2192,10 @@
       "departure_time": "21:14",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-29",
@@ -1955,7 +2208,10 @@
       "departure_time": "20:03",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-29",
@@ -2007,7 +2263,10 @@
       "departure_time": "22:16",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-29",
@@ -2020,7 +2279,10 @@
       "departure_time": "22:46",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-29",
@@ -2033,7 +2295,10 @@
       "departure_time": "22:55",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-30",
@@ -2059,7 +2324,10 @@
       "departure_time": "19:23",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-30",
@@ -2085,7 +2353,10 @@
       "departure_time": "21:30",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-30",
@@ -2111,7 +2382,10 @@
       "departure_time": "22:00",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-30",
@@ -2124,7 +2398,10 @@
       "departure_time": "23:00",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-30",
@@ -2176,7 +2453,10 @@
       "departure_time": "22:30",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2189,7 +2469,10 @@
       "departure_time": "23:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2202,7 +2485,10 @@
       "departure_time": "20:05",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2215,7 +2501,10 @@
       "departure_time": "21:45",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2228,7 +2517,10 @@
       "departure_time": "22:40",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2241,7 +2533,10 @@
       "departure_time": "18:34",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "17:00",
+      "arrival_time": "17:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2254,7 +2549,10 @@
       "departure_time": "19:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2267,7 +2565,10 @@
       "departure_time": "20:05",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2280,7 +2581,10 @@
       "departure_time": "20:17",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2293,7 +2597,10 @@
       "departure_time": "21:05",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2306,7 +2613,10 @@
       "departure_time": "21:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-08-31",
@@ -2319,7 +2629,10 @@
       "departure_time": "21:55",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2358,7 +2671,10 @@
       "departure_time": "18:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2371,7 +2687,10 @@
       "departure_time": "19:06",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2384,7 +2703,10 @@
       "departure_time": "19:17",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2436,7 +2758,10 @@
       "departure_time": "21:01",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2449,7 +2774,10 @@
       "departure_time": "21:18",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-01",
@@ -2462,7 +2790,10 @@
       "departure_time": "21:35",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2488,7 +2819,10 @@
       "departure_time": "19:29",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2514,7 +2848,10 @@
       "departure_time": "20:35",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2566,7 +2903,10 @@
       "departure_time": "21:26",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2579,7 +2919,10 @@
       "departure_time": "21:53",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2592,7 +2935,10 @@
       "departure_time": "23:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-02",
@@ -2605,7 +2951,10 @@
       "departure_time": "23:59",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2618,7 +2967,10 @@
       "departure_time": "17:45",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2631,7 +2983,10 @@
       "departure_time": "19:02",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2644,7 +2999,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2696,7 +3054,10 @@
       "departure_time": "20:49",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2709,7 +3070,10 @@
       "departure_time": "21:12",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2722,7 +3086,10 @@
       "departure_time": "22:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2735,7 +3102,10 @@
       "departure_time": "23:37",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-03",
@@ -2761,7 +3131,10 @@
       "departure_time": "20:20",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-04",
@@ -2813,7 +3186,10 @@
       "departure_time": "19:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-04",
@@ -2852,7 +3228,10 @@
       "departure_time": "22:10",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-04",
@@ -2865,7 +3244,10 @@
       "departure_time": "22:47",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-04",
@@ -2878,7 +3260,10 @@
       "departure_time": "23:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-04",
@@ -2891,7 +3276,10 @@
       "departure_time": "23:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -2930,7 +3318,10 @@
       "departure_time": "21:05",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -2956,7 +3347,10 @@
       "departure_time": "19:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -2995,7 +3389,10 @@
       "departure_time": "20:59",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -3008,7 +3405,10 @@
       "departure_time": "21:10",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -3021,7 +3421,10 @@
       "departure_time": "21:37",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-05",
@@ -3034,7 +3437,10 @@
       "departure_time": "22:00",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3047,7 +3453,10 @@
       "departure_time": "00:05",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3060,7 +3469,10 @@
       "departure_time": "22:40",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3073,7 +3485,10 @@
       "departure_time": "22:25",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3138,7 +3553,10 @@
       "departure_time": "21:45",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3164,7 +3582,10 @@
       "departure_time": "20:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-06",
@@ -3203,7 +3624,10 @@
       "departure_time": "20:00",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3216,7 +3640,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3242,7 +3669,10 @@
       "departure_time": "21:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3255,7 +3685,10 @@
       "departure_time": "23:00",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3268,7 +3701,10 @@
       "departure_time": "22:18",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3307,7 +3743,10 @@
       "departure_time": "19:20",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-07",
@@ -3385,7 +3824,10 @@
       "departure_time": "19:22",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-08",
@@ -3411,7 +3853,10 @@
       "departure_time": "19:50",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-08",
@@ -3424,7 +3869,10 @@
       "departure_time": "20:30",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-08",
@@ -3437,7 +3885,10 @@
       "departure_time": "20:45",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-08",
@@ -3450,7 +3901,10 @@
       "departure_time": "21:33",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-08",
@@ -3463,7 +3917,10 @@
       "departure_time": "22:22",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3544,7 +4001,10 @@
       "departure_time": "22:00",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3557,7 +4017,10 @@
       "departure_time": "21:11",
       "needs_return_cargo": 1,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3570,7 +4033,10 @@
       "departure_time": "21:40",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3600,7 +4066,10 @@
       "departure_time": "22:38",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3613,7 +4082,10 @@
       "departure_time": "23:10",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-09",
@@ -3626,7 +4098,10 @@
       "departure_time": "00:15",
       "needs_return_cargo": 0,
       "route_ok": 1,
-      "score_given": 100.0
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00",
+      "notes": "到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。"
     },
     {
       "date": "2026-09-10",
@@ -3717,6 +4192,979 @@
       "needs_return_cargo": 0,
       "route_ok": 1,
       "score_given": 100.0
+    },
+    {
+      "date": "2026-09-10",
+      "record_key": "CHAT-20260910-RIC-1800-JOHANNA-CALLEJAS",
+      "task_id": "MT2026091000651",
+      "driver": "Johanna Callejas",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "19:41",
+      "notes": "票数: 4533\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-10",
+      "record_key": "CHAT-20260910-IAD-1830-TEMEEKA-WILLIAMS",
+      "task_id": "MT2026091000737",
+      "driver": "Temeeka Williams",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "19:50",
+      "notes": "票数: 9777\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-10",
+      "record_key": "CHAT-20260910-ORF-1800-MISGHINA",
+      "task_id": "MT2026091100339",
+      "driver": "Misghina",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "53FT",
+      "dock": "3",
+      "departure_time": "20:00",
+      "notes": "票数: 10492\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-10",
+      "task_id": "MT2026091000735",
+      "driver": "Javad Owens",
+      "carrier": "",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "9",
+      "departure_time": "20:21",
+      "notes": "票数: 3898\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-10",
+      "record_key": "CHAT-20260910-ORF-1930-AWAD",
+      "task_id": "MT2026091100338",
+      "driver": "Awad",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "20:37",
+      "notes": "票数: 3888\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-10",
+      "task_id": "MT2026091000736",
+      "driver": "Ding Wenyuan",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "16",
+      "departure_time": "20:51",
+      "notes": "票数: 9182\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-10",
+      "task_id": "MT2026091100340",
+      "driver": "Bryan Penny",
+      "carrier": "",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "20:58",
+      "notes": "票数: 1967\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-10",
+      "task_id": "MT2026091000681",
+      "driver": "Zhang Xinxi",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "21:31",
+      "notes": "票数: 4108\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-10",
+      "task_id": "MT2026091000739",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "22:30",
+      "notes": "票数: 6997\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091200352",
+      "driver": "MOHAMED JAMA",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "53FT",
+      "dock": "2",
+      "departure_time": "21:40",
+      "notes": "票数: 11002\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091200351",
+      "driver": "Julius",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "3",
+      "departure_time": "22:15",
+      "notes": "票数: 3335\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091200353",
+      "driver": "Bryan Penny",
+      "carrier": "",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "22:30",
+      "notes": "票数: 1645\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100644",
+      "driver": "Ding Wenyuan",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "23:00",
+      "notes": "票数: 10529\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100697",
+      "driver": "Zhang Xinxi",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "22:30",
+      "notes": "票数: 5820\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100753",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "23:45",
+      "notes": "票数: 7899\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100751",
+      "driver": "Maliek",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "3",
+      "departure_time": "19:45",
+      "notes": "票数: 9983\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100669",
+      "driver": "Darrell Peoples",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "17:45",
+      "notes": "票数: 4474\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "17:00",
+      "arrival_time": "17:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100768",
+      "driver": "Tyrek Lawson",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "20:07",
+      "notes": "票数: 4318\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091200342",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "20:42",
+      "notes": "票数: 11413\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100667",
+      "driver": "LATEEF",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "21:14",
+      "notes": "票数: 3238\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100750",
+      "driver": "DEVTONATE",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "21:20",
+      "notes": "票数: 3293\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100749",
+      "driver": "Javad Owens",
+      "carrier": "",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "10",
+      "departure_time": "21:30",
+      "notes": "票数: 2909。用户确认：周五晚回货抵达 BWI 后未完成卸车。\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "未完成",
+      "route_ok": 1,
+      "score_given": 75.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-11",
+      "task_id": "MT2026091100668",
+      "driver": "Johanna Callejas",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "9",
+      "departure_time": "20:53",
+      "notes": "票数: 4336\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200694",
+      "driver": "Darrell Peoples",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "3",
+      "departure_time": "18:00",
+      "notes": "票数: 4243\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "17:00",
+      "arrival_time": "17:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200762",
+      "driver": "Temeeka Williams",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "19:22",
+      "notes": "票数: 9596\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200693",
+      "driver": "Johanna Callejas",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "20:35",
+      "notes": "票数: 3600\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200692",
+      "driver": "Awad",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "3",
+      "departure_time": "20:48",
+      "notes": "票数: 3143\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200759",
+      "driver": "Devon Walston",
+      "carrier": "",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "21:56",
+      "notes": "票数: 2685。用户确认：实际司机为 Devon Walston；周六未完成回货卸车，并表示不愿拉运垃圾和 pallet。\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "未完成",
+      "route_ok": 1,
+      "score_given": 75.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091300334",
+      "driver": "Marcius Guerlin",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "53FT",
+      "dock": "2",
+      "departure_time": "21:00",
+      "notes": "票数: 11191\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091300325",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "20:30",
+      "notes": "票数: 10527\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200760",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "23:15",
+      "notes": "票数: 7481\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200724",
+      "driver": "Zhang Xinxi",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "16",
+      "departure_time": "22:30",
+      "notes": "票数: 7694\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091300335",
+      "driver": "Bryan Penny",
+      "carrier": "",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "3",
+      "departure_time": "22:15",
+      "notes": "票数: 2434\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091300333",
+      "driver": "Julius",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "22:00",
+      "notes": "票数: 5287\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-12",
+      "task_id": "MT2026091200761",
+      "driver": "Ding Wenyuan",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "21:45",
+      "notes": "票数: 10374\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300665",
+      "driver": "Darrell Peoples",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "3",
+      "departure_time": "18:34",
+      "notes": "票数: 5122\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "17:00",
+      "arrival_time": "17:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091400328",
+      "driver": "Sanye Boranto",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "53FT",
+      "dock": "2",
+      "departure_time": "19:50",
+      "notes": "票数: 11565\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300734",
+      "driver": "Larry",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "9",
+      "departure_time": "20:03",
+      "notes": "票数: 3410\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300664",
+      "driver": "Johanna Callejas",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "20:15",
+      "notes": "票数: 2999\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300733",
+      "driver": "Ding Wenyuan",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "21:41",
+      "notes": "票数: 9824\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300736",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "22:45",
+      "notes": "票数: 6920\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300694",
+      "driver": "Zhang Xinxi",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "16",
+      "departure_time": "22:20",
+      "notes": "票数: 8974\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091400327",
+      "driver": "Awad",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "20:45",
+      "notes": "票数: 1827\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091400329",
+      "driver": "Javad Owens",
+      "carrier": "",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "9",
+      "departure_time": "20:45",
+      "notes": "票数: 2693\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091400320",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "20:15",
+      "notes": "票数: 9067\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-13",
+      "task_id": "MT2026091300732",
+      "driver": "Devon Walston",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "19:25",
+      "notes": "票数: 4458\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400668",
+      "driver": "Zhang Xinxi",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "22:24",
+      "notes": "票数: 2462\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400692",
+      "driver": "Ding Wenyuan",
+      "carrier": "HHX",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "21:35",
+      "notes": "票数: 11202\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:00",
+      "arrival_time": "18:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400693",
+      "driver": "Javad Owens",
+      "carrier": "",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "9",
+      "departure_time": "21:02",
+      "notes": "票数: 3528\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:30",
+      "arrival_time": "19:30"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091500338",
+      "driver": "Bryan Penny",
+      "carrier": "",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "20:51",
+      "notes": "票数: 2930\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091500327",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "20:41",
+      "notes": "票数: 7816\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400638",
+      "driver": "Johanna Callejas",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "8",
+      "departure_time": "20:32",
+      "notes": "票数: 4619\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "19:00",
+      "arrival_time": "19:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400691",
+      "driver": "Maliek",
+      "carrier": "MAP",
+      "route": "IAD",
+      "truck": "53FT",
+      "dock": "18",
+      "departure_time": "20:28",
+      "notes": "票数: 11214\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091500336",
+      "driver": "Julius",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "20:09",
+      "notes": "票数: 2136\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091500337",
+      "driver": "Nicholas Bryant",
+      "carrier": "MAP",
+      "route": "ORF",
+      "truck": "53FT",
+      "dock": "2",
+      "departure_time": "19:48",
+      "notes": "票数: 12501\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "18:30",
+      "arrival_time": "18:30"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400639",
+      "driver": "Awad",
+      "carrier": "MAP",
+      "route": "RIC",
+      "truck": "26FT",
+      "dock": "2",
+      "departure_time": "17:53",
+      "notes": "票数: 4339\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 0,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "17:00",
+      "arrival_time": "17:00"
+    },
+    {
+      "date": "2026-09-14",
+      "task_id": "MT2026091400694",
+      "driver": "Li Xiaoshan",
+      "carrier": "HHX",
+      "route": "DCA",
+      "truck": "53FT",
+      "dock": "12",
+      "departure_time": "23:06",
+      "notes": "票数: 8041\n到达时间按约定时间回填（用户确认：未报告异常的司机按时到达）。",
+      "needs_return_cargo": 1,
+      "return_cargo_status": "",
+      "route_ok": 1,
+      "score_given": 100.0,
+      "scheduled_time": "20:00",
+      "arrival_time": "20:00"
     }
   ]
 }

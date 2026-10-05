@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, send_file
 from datetime import datetime, date
+from io import BytesIO
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 import os
@@ -24,6 +25,44 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # 初始化新数据库，并为已有数据库补齐新增字段。
 db.init_db()
+
+
+DRIVER_NOTICE_COPY = {
+    'zh': {
+        'name': '中文', 'page_title': '司机须知 - BWIH', 'eyebrow': 'DRIVER INSTRUCTIONS',
+        'heading': '司机须知', 'subtitle': '请按以下流程完成运输、等待卸货和回货交接。',
+        'workflow_title': '标准作业流程', 'workflow_subtitle': '每趟运输请按顺序执行',
+        'steps': [('按 BOL 上的 ETA 到达站点', '请以 BOL 上标注的 ETA 为准到站；站点详细地址及导航信息，以调度后续通知为准。'), ('到站后等待劳务卸车', '即使劳务人员尚未到岗，也必须留在现场等待；请勿自行提前离开。'), ('确认卸货完成后离站', '如现场有异常、无人对接或无法卸货，请先联系您的经纪人。')],
+        'important_title': '重要提醒', 'important_message': '不得因现场暂时没有劳务人员卸车而提前离开。请等待劳务到岗，或联系您的经纪人。',
+        'station_title': '各站点劳务上班时间', 'station_note': '以下为暂定时间；如有变更，以调度当天通知为准。', 'eta_badge': '请按 BOL 上的 ETA 到站', 'station_headers': ['站点', '劳务开始上班时间', '卸货要求'],
+        'stations': [('ORF', '晚上 11:00', '等待劳务卸车'), ('IAD', '凌晨 1:00', '等待劳务卸车'), ('DCA', '凌晨 0:30', '等待劳务卸车'), ('RIC', '晚上 9:00', '等待劳务卸车')],
+        'return_title': '往返车辆：回货要求', 'return_intro': '往返车辆必须装回货。请确认以下物品全部带回：', 'return_items': ['包裹箱子', '黑色塑料托盘', '纸皮'], 'return_time_label': '返回时间', 'return_time': '次日 9:00—12:00', 'return_time_note': '请在上午 9:00 后、中午 12:00 前返回，并完成回货卸载。',
+        'unload_title': '回货卸载位置', 'unload_items': [('卸货道口', '8—14 道口', '选择空道口卸货'), ('包裹箱子', '调度处', '集中放置'), ('黑色塑料托盘', '卸货道口门口', '整齐码放'), ('纸皮', '2 道口墙边', '请勿放错位置')],
+        'broker_title': '问题请先联系您的经纪人', 'broker_message': '如有任何问题、异常或无法处理的情况，请联系您的经纪人，由经纪人反馈给我们。未确认前，请勿自行决定或离开站点。', 'strict_title': '请严格遵守上述要求', 'strict_message': '如不遵守以上规定，我们将直接封禁该司机。',
+    },
+    'en': {
+        'name': 'English', 'page_title': 'Driver Instructions - BWIH', 'eyebrow': 'DRIVER INSTRUCTIONS', 'heading': 'Driver Instructions', 'subtitle': 'Follow this process for delivery, unloading, and return cargo.',
+        'workflow_title': 'Standard Process', 'workflow_subtitle': 'Complete every trip in this order',
+        'steps': [('Arrive according to the ETA on the BOL', 'Arrive based on the ETA listed on the BOL. Detailed site address and navigation information will be provided by dispatch.'), ('Wait for the unloading crew after arriving', 'You must remain on site if the unloading crew has not arrived yet. Do not leave early on your own.'), ('Leave only after unloading is complete', 'If there is an issue, no one is available to receive the load, or unloading cannot be completed, contact your broker first.')],
+        'important_title': 'Important Reminder', 'important_message': 'Do not leave early because the unloading crew is not yet available. Wait for the unloading crew or contact your broker.',
+        'station_title': 'Site Unloading Crew Start Times', 'station_note': 'These are tentative times. If there is a change, follow dispatch’s notice for that day.', 'eta_badge': 'Arrive according to the BOL ETA', 'station_headers': ['Site', 'Crew start time', 'Unloading requirement'],
+        'stations': [('ORF', '11:00 PM', 'Wait for the unloading crew.'), ('IAD', '1:00 AM', 'Wait for the unloading crew.'), ('DCA', '12:30 AM', 'Wait for the unloading crew.'), ('RIC', '9:00 PM', 'Wait for the unloading crew.')],
+        'return_title': 'Round Trips: Return Cargo Requirements', 'return_intro': 'Round-trip vehicles must bring back all return cargo. Confirm that all of the following items are loaded:', 'return_items': ['Package boxes', 'Black plastic pallets', 'Cardboard'], 'return_time_label': 'Return time', 'return_time': 'Next day, 9:00 AM—12:00 PM', 'return_time_note': 'Return after 9:00 AM and before 12:00 PM the next day, and complete return-cargo unloading.',
+        'unload_title': 'Return Cargo Unloading Locations', 'unload_items': [('Unloading bay', 'Bays 8—14', 'Use an available bay'), ('Package boxes', 'Dispatch area', 'Place them together'), ('Black plastic pallets', 'At the unloading-bay entrance', 'Stack neatly'), ('Cardboard', 'Against the wall by Bay 2', 'Do not place it in the wrong location')],
+        'broker_title': 'Contact Your Broker First', 'broker_message': 'For any question, issue, or exception, contact your broker. Your broker will report the matter to us. Do not make a decision or leave the site until it is confirmed.', 'strict_title': 'Strict Compliance Is Required', 'strict_message': 'Failure to follow these requirements will result in the driver being banned immediately.',
+    },
+    'es': {
+        'name': 'Español', 'page_title': 'Instrucciones para conductores - BWIH', 'eyebrow': 'INSTRUCCIONES PARA CONDUCTORES', 'heading': 'Instrucciones para conductores', 'subtitle': 'Siga este proceso para la entrega, la descarga y la carga de retorno.',
+        'workflow_title': 'Proceso estándar', 'workflow_subtitle': 'Complete cada viaje en este orden',
+        'steps': [('Llegue según la ETA indicada en el BOL', 'Llegue de acuerdo con la ETA indicada en el BOL. Dispatch proporcionará la dirección detallada y la información de navegación del sitio.'), ('Espere al personal de descarga al llegar', 'Si el personal de descarga aún no ha llegado, debe permanecer en el sitio. No se retire antes por su cuenta.'), ('Retírese solo después de completar la descarga', 'Si hay un problema, no hay nadie disponible para recibir la carga o no se puede descargar, contacte primero a su broker.')],
+        'important_title': 'Recordatorio importante', 'important_message': 'No se retire antes porque el personal de descarga aún no está disponible. Espere al personal o contacte a su broker.',
+        'station_title': 'Horarios de inicio del personal de descarga', 'station_note': 'Estos horarios son provisionales. Si hay cambios, siga el aviso de Dispatch del día.', 'eta_badge': 'Llegue según la ETA del BOL', 'station_headers': ['Sitio', 'Inicio del personal', 'Requisito de descarga'],
+        'stations': [('ORF', '11:00 p. m.', 'Espere al personal de descarga'), ('IAD', '1:00 a. m.', 'Espere al personal de descarga'), ('DCA', '12:30 a. m.', 'Espere al personal de descarga'), ('RIC', '9:00 p. m.', 'Espere al personal de descarga')],
+        'return_title': 'Viajes de ida y vuelta: requisitos de carga de retorno', 'return_intro': 'Los vehículos de ida y vuelta deben traer toda la carga de retorno. Confirme que todos estos artículos estén cargados:', 'return_items': ['Cajas de paquetes', 'Tarimas plásticas negras', 'Cartón'], 'return_time_label': 'Hora de regreso', 'return_time': 'Al día siguiente, de 9:00 a. m. a 12:00 p. m.', 'return_time_note': 'Regrese después de las 9:00 a. m. y antes de las 12:00 p. m. del día siguiente, y complete la descarga de la carga de retorno.',
+        'unload_title': 'Lugares para descargar la carga de retorno', 'unload_items': [('Andén de descarga', 'Andenes 8—14', 'Use un andén disponible'), ('Cajas de paquetes', 'Área de Dispatch', 'Colóquelas juntas'), ('Tarimas plásticas negras', 'En la entrada del andén de descarga', 'Apílelas ordenadamente'), ('Cartón', 'Contra la pared junto al andén 2', 'No lo coloque en un lugar incorrecto')],
+        'broker_title': 'Contacte primero a su broker', 'broker_message': 'Para cualquier pregunta, problema o excepción, contacte a su broker. Su broker nos comunicará el caso. No tome una decisión ni abandone el sitio hasta recibir confirmación.', 'strict_title': 'Se exige cumplimiento estricto', 'strict_message': 'Si no cumple estos requisitos, el conductor será bloqueado inmediatamente.',
+    },
+}
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -58,6 +97,16 @@ def index():
                            carriers=carriers,
                            selected_date=selected_date,
                            today=operational_date)
+
+
+# ========== 司机须知 ==========
+
+@app.route('/driver-notice')
+def driver_notice():
+    language = request.args.get('lang', 'zh')
+    if language not in DRIVER_NOTICE_COPY:
+        language = 'zh'
+    return render_template('driver_notice.html', notice=DRIVER_NOTICE_COPY[language], language=language)
 
 
 # ========== Check-in ==========
@@ -294,6 +343,16 @@ def selected_upload_date(raw_value=''):
             pass
     return db.get_operational_date()
 
+
+def read_dms_excel(file_storage):
+    """Find the real DMS header row instead of assuming it is the first row."""
+    for header_row in range(5):
+        file_storage.stream.seek(0)
+        dataframe = pd.read_excel(file_storage, header=header_row)
+        if any('任务编码' in str(column) for column in dataframe.columns):
+            return dataframe
+    raise ValueError('找不到任务编码列，请确认上传的是 DMS 任务明细表')
+
 @app.route('/upload', methods=['GET', 'POST'])
 def upload_excel():
     selected_date = selected_upload_date(
@@ -324,7 +383,7 @@ def upload_excel():
             return render_template('upload.html', error='请选择文件', **template_context)
         
         try:
-            df = pd.read_excel(file)
+            df = read_dms_excel(file)
             
             # 识别关键列
             task_col = None
@@ -336,27 +395,42 @@ def upload_excel():
             task_name_col = None
             truck_col = None
             trailer_col = None
+            status_col = None
+            vehicle_type_col = None
+            scheduled_arrival_col = None
+            scheduled_departure_col = None
             
             for col in df.columns:
                 col_lower = str(col).lower()
-                if '任务编码' in col:
+                if task_col is None and '任务编码' in str(col):
                     task_col = col
-                elif '实际抵达始发' in col or '人工抵达始发' in col:
+                elif arrival_col is None and (
+                    '实际抵达始发' in str(col) or '人工抵达始发' in str(col)
+                    or str(col) in ('实际抵达时间', '人工抵达时间')
+                ):
                     arrival_col = col
-                elif '实际发车' in col or '人工发车' in col:
+                elif departure_col is None and ('实际发车' in str(col) or '人工发车' in str(col)):
                     departure_col = col
-                elif '供应商' in col:
+                elif carrier_col is None and '供应商' in str(col):
                     carrier_col = col
-                elif str(col) == '目的地':
+                elif destination_col is None and str(col) == '目的地':
                     destination_col = col
-                elif '线路名称' in col:
+                elif route_name_col is None and '线路名称' in str(col):
                     route_name_col = col
-                elif '任务名称' in col:
+                elif task_name_col is None and '任务名称' in str(col):
                     task_name_col = col
-                elif '车牌' in col:
+                elif truck_col is None and '车牌' in str(col):
                     truck_col = col
-                elif '挂箱' in col:
+                elif trailer_col is None and '挂箱' in str(col):
                     trailer_col = col
+                elif status_col is None and '运输状态' in str(col):
+                    status_col = col
+                elif vehicle_type_col is None and '车型名称' in str(col):
+                    vehicle_type_col = col
+                elif scheduled_arrival_col is None and str(col) == '计划抵达时间':
+                    scheduled_arrival_col = col
+                elif scheduled_departure_col is None and str(col) == '计划发车时间':
+                    scheduled_departure_col = col
             
             if not task_col:
                 return render_template('upload.html', error='找不到任务编码列', **template_context)
@@ -369,14 +443,25 @@ def upload_excel():
                 departure_time = extract_time(row.get(departure_col, '')) if departure_col else ''
                 results['tasks'].append({
                     'task_id': task_id,
+                    'task_name': clean_cell(row.get(task_name_col, '')) if task_name_col else '',
+                    'route_name': clean_cell(row.get(route_name_col, '')) if route_name_col else '',
                     'destination': task_destination(row, destination_col, route_name_col, task_name_col),
                     'carrier': clean_cell(row.get(carrier_col, '')) if carrier_col else '-',
+                    'transport_status': clean_cell(row.get(status_col, '')) if status_col else '',
+                    'vehicle_type': clean_cell(row.get(vehicle_type_col, '')) if vehicle_type_col else '',
+                    'scheduled_arrival': extract_time(row.get(scheduled_arrival_col, '')) if scheduled_arrival_col else '',
                     'arrival_time': extract_time(row.get(arrival_col, '')) if arrival_col else '-',
+                    'scheduled_departure': extract_time(row.get(scheduled_departure_col, '')) if scheduled_departure_col else '',
                     'departure_time': departure_time or '-',
                     'truck': clean_cell(row.get(truck_col, '')) if truck_col else '',
                     'trailer': clean_cell(row.get(trailer_col, '')) if trailer_col else '',
                 })
-            
+
+            results['import'] = db.import_dms_tasks(
+                selected_date,
+                secure_filename(file.filename),
+                results['tasks'],
+            )
             return render_template('upload.html', results=results, **template_context)
             
         except Exception as e:
@@ -399,6 +484,11 @@ def confirm_upload_match():
         return redirect(url_for('upload_excel'))
 
     updates = {'dms_task_id': task_id, 'dms_match_confirmed': 1}
+    arrival_time = request.form.get('arrival_time', '').strip()
+    if arrival_time and arrival_time != '-' and not checkin.get('arrival_time'):
+        updates['arrival_time'] = arrival_time
+        if not checkin.get('scheduled_time'):
+            updates['scheduled_time'] = arrival_time
     departure_time = request.form.get('departure_time', '').strip()
     if departure_time and departure_time != '-':
         updates['departure_time'] = departure_time
@@ -407,6 +497,7 @@ def confirm_upload_match():
             if wait is not None:
                 updates['wait_minutes'] = wait
     db.update_checkin(checkin_id, **updates)
+    db.link_dms_task_to_checkin(task_id, checkin_id)
     return redirect(url_for('record_detail', checkin_id=checkin_id))
 
 
@@ -419,7 +510,15 @@ def confirm_upload_matches_bulk():
             continue
         try:
             checkin_id = int(key.removeprefix('task_'))
-            task_id, departure_time = value.split('||', 1)
+            value_parts = value.split('||')
+            if len(value_parts) == 3:
+                task_id, arrival_time, departure_time = value_parts
+            elif len(value_parts) == 2:
+                # 兼容旧页面在刷新前已生成的选项。
+                task_id, departure_time = value_parts
+                arrival_time = ''
+            else:
+                continue
         except (ValueError, AttributeError):
             continue
 
@@ -431,6 +530,10 @@ def confirm_upload_matches_bulk():
             continue
 
         updates = {'dms_task_id': task_id, 'dms_match_confirmed': 1}
+        if arrival_time and arrival_time != '-' and not checkin.get('arrival_time'):
+            updates['arrival_time'] = arrival_time
+            if not checkin.get('scheduled_time'):
+                updates['scheduled_time'] = arrival_time
         if departure_time and departure_time != '-':
             updates['departure_time'] = departure_time
             if checkin.get('arrival_time'):
@@ -438,10 +541,213 @@ def confirm_upload_matches_bulk():
                 if wait is not None:
                     updates['wait_minutes'] = wait
         db.update_checkin(checkin_id, **updates)
+        db.link_dms_task_to_checkin(task_id, checkin_id)
         selected_task_ids.add(task_id)
 
     record_date = selected_upload_date(request.form.get('record_date', ''))
     return redirect(url_for('index', date=record_date.isoformat()))
+
+
+def export_frame(rows, columns):
+    """Build a stable export table even when the local database is still empty."""
+    frame = pd.DataFrame(rows)
+    for source_column in columns:
+        if source_column not in frame.columns:
+            frame[source_column] = ''
+    return frame[list(columns)].rename(columns=columns)
+
+
+def readable_flags(frame, mappings):
+    """Convert database flags to labels that are clearer in Excel."""
+    for column, labels in mappings.items():
+        if column in frame.columns:
+            frame[column] = frame[column].map(
+                lambda value: '' if pd.isna(value) else labels.get(int(value), value)
+            )
+    return frame
+
+
+@app.route('/export/analysis.xlsx')
+def export_analysis():
+    """Download a privacy-conscious workbook for analysis on another computer."""
+    dms_rows = db.get_dms_tasks_for_export()
+    checkin_rows = db.get_checkins_for_export()
+    driver_rows = db.get_drivers_for_export()
+    batch_rows = db.get_import_batches_for_export()
+
+    dms_columns = {
+        'operational_date': '调度日',
+        'task_id': '任务编码',
+        'task_name': '任务名称',
+        'route_name': '线路名称',
+        'destination': '目的地',
+        'carrier_name': '标准供应商',
+        'carrier_raw': 'DMS供应商原文',
+        'transport_status': '运输状态',
+        'vehicle_type': '车型',
+        'truck': '车牌',
+        'trailer': '挂箱号',
+        'scheduled_arrival': '计划抵达时间',
+        'actual_arrival': '实际抵达时间',
+        'scheduled_departure': '计划发车时间',
+        'actual_departure': '实际发车时间',
+        'match_status': '司机匹配状态',
+        'driver_name': '司机',
+        'score_given': '任务评分',
+        'late_minutes': '迟到分钟',
+        'wait_minutes': '等待分钟',
+        'route_ok': '线路正确',
+        'needs_return_cargo': '需要回货',
+        'return_cargo_status': '回货结果',
+        'manual_deduction': '人工扣分',
+        'manual_deduction_category': '扣分类型',
+        'manual_deduction_reason': '扣分原因',
+        'source_filename': '来源文件',
+        'imported_at': '首次导入时间',
+        'updated_at': '最近更新时间',
+    }
+    checkin_columns = {
+        'date': '调度日',
+        'dms_task_id': '任务编码',
+        'driver_name': '司机',
+        'carrier_name': '供应商',
+        'route': '线路',
+        'truck': '车牌',
+        'dock': 'Dock',
+        'scheduled_time': '约定到达时间',
+        'arrival_time': '实际到达时间',
+        'departure_time': '实际发车时间',
+        'wait_minutes': '等待分钟',
+        'late_minutes': '迟到分钟',
+        'needs_return_cargo': '需要回货',
+        'return_cargo_status': '回货结果',
+        'route_ok': '线路正确',
+        'manual_deduction': '人工扣分',
+        'manual_deduction_category': '扣分类型',
+        'manual_deduction_reason': '扣分原因',
+        'score_given': '任务评分',
+        'notes': '备注',
+        'dms_match_confirmed': 'MT已确认',
+        'created_at': '录入时间',
+        'updated_at': '更新时间',
+    }
+    driver_columns = {
+        'driver_name': '司机',
+        'carrier_name': '供应商',
+        'usual_routes': '常跑线路',
+        'status': '状态',
+        'auto_score': '自动评分',
+        'current_score': '当前评分',
+        'manual_score': '人工评分',
+        'manual_score_reason': '人工评分原因',
+        'manual_score_updated_at': '人工评分更新时间',
+        'created_at': '建档时间',
+    }
+    batch_columns = {
+        'operational_date': '调度日',
+        'filename': '上传文件',
+        'row_count': '读取任务数',
+        'inserted_count': '新增任务数',
+        'updated_count': '更新任务数',
+        'imported_at': '上传时间',
+    }
+
+    carrier_names = {carrier['name'] for carrier in db.get_carriers()}
+    carrier_names.update(
+        row.get('carrier_name') for row in dms_rows if row.get('carrier_name')
+    )
+    carrier_names.update(
+        row.get('carrier_name') for row in checkin_rows if row.get('carrier_name')
+    )
+    carrier_summary = []
+    for carrier_name in sorted(carrier_names):
+        carrier_tasks = [row for row in dms_rows if row.get('carrier_name') == carrier_name]
+        carrier_checkins = [
+            row for row in checkin_rows if row.get('carrier_name') == carrier_name
+        ]
+        scores = [
+            float(row['score_given']) for row in carrier_checkins
+            if row.get('score_given') is not None
+        ]
+        carrier_summary.append({
+            '供应商': carrier_name,
+            'DMS任务数': len(carrier_tasks),
+            '已匹配DMS任务': sum(row.get('match_status') == '已匹配' for row in carrier_tasks),
+            '未匹配DMS任务': sum(row.get('match_status') == '未匹配' for row in carrier_tasks),
+            'Check-in任务数': len(carrier_checkins),
+            '任务平均分': round(sum(scores) / len(scores), 1) if scores else '',
+            '迟到任务数': sum((row.get('late_minutes') or 0) > 0 for row in carrier_checkins),
+            '线路错误数': sum(not bool(row.get('route_ok', 1)) for row in carrier_checkins),
+            '回货未完成数': sum(
+                str(row.get('return_cargo_status') or '') in ('未完成', '未带回')
+                for row in carrier_checkins
+            ),
+            '人工扣分任务数': sum(
+                float(row.get('manual_deduction') or 0) > 0 for row in carrier_checkins
+            ),
+        })
+
+    dms_frame = readable_flags(export_frame(dms_rows, dms_columns), {
+        '线路正确': {0: '否', 1: '是'},
+        '需要回货': {0: '否', 1: '是'},
+    })
+    checkin_frame = readable_flags(export_frame(checkin_rows, checkin_columns), {
+        '需要回货': {0: '否', 1: '是'},
+        '线路正确': {0: '否', 1: '是'},
+        'MT已确认': {0: '否', 1: '是'},
+    })
+
+    sheets = {
+        '说明': pd.DataFrame([
+            {'项目': '导出时间', '说明': datetime.now().strftime('%Y-%m-%d %H:%M:%S')},
+            {'项目': '数据范围', '说明': '本机数据库中的全部 DMS 上传任务、Check-in、司机评分与供应商汇总'},
+            {'项目': '隐私处理', '说明': '不包含司机电话号码、驾照照片或照片文件路径'},
+            {'项目': '匹配说明', '说明': '没有司机姓名的 Cargo Convoy、Freight Tec 等任务仍保留在 DMS任务 工作表'},
+        ]),
+        '供应商汇总': pd.DataFrame(carrier_summary, columns=[
+            '供应商', 'DMS任务数', '已匹配DMS任务', '未匹配DMS任务',
+            'Check-in任务数', '任务平均分', '迟到任务数', '线路错误数',
+            '回货未完成数', '人工扣分任务数',
+        ]),
+        'DMS任务': dms_frame,
+        'Check-in记录': checkin_frame,
+        '司机评分': export_frame(driver_rows, driver_columns),
+        '上传记录': export_frame(batch_rows, batch_columns),
+    }
+
+    output = BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        for sheet_name, frame in sheets.items():
+            frame.to_excel(writer, sheet_name=sheet_name, index=False)
+
+        from openpyxl.styles import Alignment, Font, PatternFill
+        header_fill = PatternFill('solid', fgColor='1D4ED8')
+        header_font = Font(color='FFFFFF', bold=True)
+        for sheet_name, worksheet in writer.sheets.items():
+            worksheet.sheet_view.showGridLines = False
+            worksheet.freeze_panes = 'A2'
+            if worksheet.max_row > 1 and sheet_name != '说明':
+                worksheet.auto_filter.ref = worksheet.dimensions
+            for cell in worksheet[1]:
+                cell.fill = header_fill
+                cell.font = header_font
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+            for column_cells in worksheet.columns:
+                values = [str(cell.value or '') for cell in column_cells[:200]]
+                width = min(max(max((len(value) for value in values), default=8) + 2, 10), 36)
+                worksheet.column_dimensions[column_cells[0].column_letter].width = width
+            if sheet_name == '说明':
+                worksheet.column_dimensions['A'].width = 18
+                worksheet.column_dimensions['B'].width = 72
+
+    output.seek(0)
+    filename = f"BWIH_analysis_data_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
 
 
 # ========== 司机管理 ==========
@@ -602,6 +908,18 @@ def carrier_detail(carrier_id):
 def data_view():
     from datetime import timedelta
 
+    def wait_stats(checkins):
+        waits = [
+            int(checkin['wait_minutes'])
+            for checkin in checkins
+            if checkin.get('wait_minutes') is not None
+        ]
+        return {
+            'count': len(waits),
+            'average': round(sum(waits) / len(waits), 1) if waits else None,
+            'maximum': max(waits) if waits else None,
+        }
+
     carriers_data = []
     carriers = db.get_carriers()
     all_drivers = db.get_drivers()
@@ -623,11 +941,17 @@ def data_view():
                     'name': driver['name'],
                     'phone': driver.get('phone', ''),
                     'score': driver.get('score', 100),
-                    'checkins': driver_checkins
+                    'checkins': driver_checkins,
+                    'wait_stats': wait_stats(driver_checkins),
                 }
                 carrier_info['drivers'].append(driver_info)
                 carrier_info['checkin_count'] += len(driver_checkins)
 
+        carrier_info['wait_stats'] = wait_stats([
+            checkin
+            for driver in carrier_info['drivers']
+            for checkin in driver['checkins']
+        ])
         carriers_data.append(carrier_info)
 
     # 无供应商的司机
@@ -645,21 +969,37 @@ def data_view():
                 'name': driver['name'],
                 'phone': driver.get('phone', ''),
                 'score': driver.get('score', 100),
-                'checkins': driver_checkins
+                'checkins': driver_checkins,
+                'wait_stats': wait_stats(driver_checkins),
             }
             no_carrier['drivers'].append(driver_info)
             no_carrier['checkin_count'] += len(driver_checkins)
 
     if no_carrier['drivers']:
+        no_carrier['wait_stats'] = wait_stats([
+            checkin
+            for driver in no_carrier['drivers']
+            for checkin in driver['checkins']
+        ])
         carriers_data.append(no_carrier)
 
     # 统计
     week_ago = (datetime.now() - timedelta(days=7)).strftime('%Y-%m-%d')
+    all_checkins = [
+        checkin
+        for carrier in carriers_data
+        for driver in carrier['drivers']
+        for checkin in driver['checkins']
+    ]
     stats = {
         'total_carriers': len(carriers),
         'total_drivers': len(all_drivers),
         'total_checkins': sum(c['checkin_count'] for c in carriers_data),
-        'recent_checkins': len([ch for c in carriers_data for d in c['drivers'] for ch in d['checkins'] if ch.get('date', '') >= week_ago])
+        'recent_checkins': len([
+            checkin for checkin in all_checkins
+            if checkin.get('date', '') >= week_ago
+        ]),
+        'wait': wait_stats(all_checkins),
     }
 
     return render_template('data_view.html', carriers=carriers_data, stats=stats)

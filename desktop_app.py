@@ -114,7 +114,11 @@ def launch_server():
         else:
             options['start_new_session'] = True
 
-        subprocess.Popen([sys.executable, '--server'], **options)
+        if getattr(sys, 'frozen', False):
+            command = [sys.executable, '--server']
+        else:
+            command = [sys.executable, os.path.abspath(__file__), '--server']
+        subprocess.Popen(command, **options)
 
     for _ in range(100):
         port = read_running_port()

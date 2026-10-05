@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ notice.page_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto">
+    <div class="bg-slate-900 text-white rounded-2xl px-6 py-8 sm:px-10 sm:py-10 shadow-lg mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
+            <div>
+                <p class="text-blue-300 font-semibold tracking-wider text-sm mb-2">{{ notice.eyebrow }}</p>
+                <h1 class="text-3xl sm:text-4xl font-bold mb-3">{{ notice.heading }}</h1>
+                <p class="text-slate-200 text-lg">{{ notice.subtitle }}</p>
+            </div>
+            <nav aria-label="Language" class="flex gap-2 shrink-0">
+                {% for code, label in [('zh', '中文'), ('en', 'English'), ('es', 'Español')] %}
+                <a href="{{ url_for('driver_notice', lang=code) }}" class="px-3 py-2 rounded-lg text-sm font-semibold {% if language == code %}bg-white text-slate-900{% else %}bg-slate-700 text-white hover:bg-slate-600{% endif %}">{{ label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-5 mb-6">
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-blue-50 border-b border-blue-100"><h2 class="text-xl font-bold text-slate-900">{{ notice.workflow_title }}</h2><p class="text-sm text-slate-600 mt-1">{{ notice.workflow_subtitle }}</p></div>
+            <ol class="divide-y divide-slate-100">
+                {% for title, description in notice.steps %}
+                <li class="flex gap-4 px-6 py-5"><span class="shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center">{{ loop.index }}</span><div><h3 class="font-bold text-slate-900">{{ title }}</h3><p class="text-slate-600 mt-1">{{ description }}</p></div></li>
+                {% endfor %}
+            </ol>
+        </div>
+        <aside class="bg-amber-50 rounded-xl border border-amber-200 px-6 py-6"><div class="text-amber-700 text-2xl mb-2">!</div><h2 class="text-lg font-bold text-amber-950">{{ notice.important_title }}</h2><p class="text-amber-900 leading-7 mt-2">{{ notice.important_message }}</p></aside>
+    </div>
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+        <div class="px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200"><div><h2 class="text-xl font-bold text-slate-900">{{ notice.station_title }}</h2><p class="text-sm text-slate-500 mt-1">{{ notice.station_note }}</p></div><span class="inline-flex w-fit bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">{{ notice.eta_badge }}</span></div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[620px] text-sm"><thead class="bg-slate-50 text-slate-600 text-left"><tr>{% for header in notice.station_headers %}<th class="px-6 py-3 font-semibold">{{ header }}</th>{% endfor %}</tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">{% for site, time, requirement in notice.stations %}<tr {% if site == 'RIC' %}class="bg-amber-50/60"{% endif %}><td class="px-6 py-4 font-bold text-slate-900">{{ site }}</td><td class="px-6 py-4">{{ time }}</td><td class="px-6 py-4">{{ requirement }}</td></tr>{% endfor %}</tbody></table></div>
+        <div class="mx-6 my-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-6">{{ notice.ric_note }}</div>
+    </section>
+
+    <section class="grid lg:grid-cols-5 gap-5 mb-6">
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"><div class="px-6 py-4 bg-emerald-50 border-b border-emerald-100"><h2 class="text-xl font-bold text-slate-900">{{ notice.return_title }}</h2></div><div class="px-6 py-5"><p class="text-slate-700 leading-7">{{ notice.return_intro }}</p><div class="grid sm:grid-cols-3 gap-3 mt-4">{% for item in notice.return_items %}<div class="rounded-lg bg-slate-50 border border-slate-200 px-4 py-4 font-semibold text-slate-800">{{ item }}</div>{% endfor %}</div></div></div>
+        <div class="lg:col-span-2 bg-blue-600 rounded-xl shadow-sm px-6 py-6 text-white"><p class="text-blue-100 text-sm font-semibold">{{ notice.return_time_label }}</p><div class="text-3xl font-bold mt-2">{{ notice.return_time }}</div><p class="text-blue-100 leading-7 mt-3">{{ notice.return_time_note }}</p></div>
+    </section>
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6"><div class="px-6 py-4 border-b border-slate-200"><h2 class="text-xl font-bold text-slate-900">{{ notice.unload_title }}</h2></div><div class="grid md:grid-cols-2 xl:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-100">{% for label, place, detail in notice.unload_items %}<div class="p-6"><p class="text-sm text-slate-500">{{ label }}</p><p class="font-bold text-slate-900 mt-2">{{ place }}</p><p class="text-sm text-slate-600 mt-2">{{ detail }}</p></div>{% endfor %}</div></section>
+
+    <section class="rounded-xl overflow-hidden border border-red-200 mb-6"><div class="bg-red-600 text-white px-6 py-4"><h2 class="text-xl font-bold">{{ notice.strict_title }}</h2></div><div class="bg-red-50 px-6 py-5 text-red-950 leading-7"><p class="font-semibold">{{ notice.strict_message }}</p></div></section>
+    <section class="bg-slate-100 border border-slate-200 rounded-xl px-6 py-5 text-slate-700 leading-7"><h2 class="font-bold text-slate-900 mb-2">{{ notice.broker_title }}</h2><p>{{ notice.broker_message }}</p></section>
+</section>
+{% endblock %}

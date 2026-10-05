@@ -1,7 +1,7 @@
 {
-  "version": "2026-09-10-map-chat-0815-0908",
-  "source": "MAP+ BWI.H dispatch team chat exports",
-  "rules": "未明确提及异常的已匹配班次按约定时间到达并记 100 分；取消且未执行的任务不计分。",
+  "version": "2026-09-15-confirmed-return-cargo-events",
+  "source": "MAP+ BWI.H dispatch team chat exports, DMS task exports, and user-confirmed operational outcomes",
+  "rules": "未明确提及异常的已匹配班次按约定时间到达并记 100 分；取消且未执行的任务不计分；已确认的回货未完成按现行规则扣 25 分。",
   "updates": [
     {
       "event_key": "MAPCHAT-20260815-MT2026081500668",
@@ -1835,6 +1835,37 @@
       "trailer": "",
       "score_given": 100.0,
       "notes": "聊天记录未提及司机异常；按确认规则以约定时间作为实际到达时间，记 100 分。"
+    },
+    {
+      "event_key": "USERCONF-20260911-MT2026091100749-RETURN-UNLOADING",
+      "date": "2026-09-11",
+      "task_id": "MT2026091100749",
+      "driver": "Javad Owens",
+      "route": "RIC",
+      "authoritative_carrier": true,
+      "needs_return_cargo": 1,
+      "return_cargo_status": "未完成",
+      "authoritative_return_cargo": true,
+      "authoritative_score": true,
+      "force_authoritative_score": true,
+      "score_given": 75.0,
+      "notes": "用户确认：周五晚回货抵达 BWI 后未完成卸车。"
+    },
+    {
+      "event_key": "USERCONF-20260912-MT2026091200759-DEVON-RETURN-UNLOADING",
+      "date": "2026-09-12",
+      "task_id": "MT2026091200759",
+      "driver": "Devon Walston",
+      "route": "RIC",
+      "authoritative_driver": true,
+      "authoritative_carrier": true,
+      "needs_return_cargo": 1,
+      "return_cargo_status": "未完成",
+      "authoritative_return_cargo": true,
+      "authoritative_score": true,
+      "force_authoritative_score": true,
+      "score_given": 75.0,
+      "notes": "用户确认：实际司机为 Devon Walston；周六未完成回货卸车，并表示不愿拉运垃圾和 pallet。"
     }
   ]
 }
