@@ -47,6 +47,6 @@ app = BUNDLE(
     coll,
     name='BWIH调度系统.app',
     icon='packaging/assets/bwih-dispatch.icns',
-    version='1.7.4',
+    version='1.9.0',
     bundle_identifier='local.bwih.dispatch',
 )
