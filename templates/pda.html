@@ -9,7 +9,8 @@
         <h1 class="text-2xl font-bold md:text-3xl">BOL 照片推送到 PDA</h1>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
             PDA 用数据线连接这台电脑，选好发车任务和 BOL 照片，一键放进 PDA 的
-            <code class="rounded bg-white/15 px-1">{{ remote_dir }}</code> 文件夹，PDA 上选图时直接选。
+            <code class="rounded bg-white/15 px-1">{{ remote_dir }}</code> 文件夹，PDA 上选图时直接选。<br>
+            每次推送前会先清空 PDA 上这个文件夹里的旧照片，PDA 上只留这次推送的 BOL，不会选错任务。电脑上的 BOL 记录照样保留，随时可以重推。
         </p>
     </header>
 
@@ -119,7 +120,8 @@
                     <form method="post" action="{{ url_for('pda_push_pending') }}">
                         <input type="hidden" name="date" value="{{ selected_date }}">
                         <input type="hidden" name="serial" value="{{ selected_serial }}">
-                        <button class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">推送全部未推送</button>
+                        <button class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                                onclick="return confirm('会把这一天所有未推送的 BOL 一起放到 PDA 上（可能包含多个任务）。确定？');">推送全部未推送</button>
                     </form>
                     {% endif %}
                 </div>

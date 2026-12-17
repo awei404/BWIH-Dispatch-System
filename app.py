@@ -1028,16 +1028,26 @@ def bol_remote_name(bol_id, operational_date, checkin, original_name):
     return base + ext
 
 
-def push_bol(bol, serial=''):
-    """推送一条 BOL；返回错误文字，成功时返回空字符串。"""
-    local_path = os.path.join(app.config['BOL_FOLDER'], bol['stored_name'])
+def push_bols(bols, serial=''):
+    """先清空 PDA 上的 BOL 文件夹，再推送这一批；返回 (成功张数, 错误文字)。
+
+    PDA 上始终只有本次推送的 BOL，选图时不会选到别的任务。
+    """
     try:
-        device, _ = pda.push_file(local_path, bol['remote_name'], serial)
+        pda.clear_remote_dir(serial)
     except pda.PdaError as exc:
-        db.mark_bol_push_failed(bol['id'], str(exc))
-        return str(exc)
-    db.mark_bol_pushed(bol['id'], device['model'])
-    return ''
+        for bol in bols:
+            db.mark_bol_push_failed(bol['id'], str(exc))
+        return 0, str(exc)
+    for index, bol in enumerate(bols):
+        local_path = os.path.join(app.config['BOL_FOLDER'], bol['stored_name'])
+        try:
+            device, _ = pda.push_file(local_path, bol['remote_name'], serial)
+        except pda.PdaError as exc:
+            db.mark_bol_push_failed(bol['id'], str(exc))
+            return index, str(exc)
+        db.mark_bol_pushed(bol['id'], device['model'])
+    return len(bols), ''
 
 
 def pda_redirect(selected_date, **params):
@@ -1120,20 +1130,14 @@ def pda_upload():
             err = '不支持的文件类型：' + '、'.join(skipped)
         return pda_redirect(selected_date, serial=serial, err=err)
 
-    errors = []
     if request.form.get('push_now'):
-        for bol in saved:
-            error = push_bol(bol, serial)
-            if error:
-                errors.append(error)
-                break  # 同一个连接问题不必对每张照片重复报错
-
-    if errors:
-        return pda_redirect(selected_date, serial=serial,
-                            err=f'已保存 {len(saved)} 张 BOL，但推送失败：{errors[0]}')
+        _, error = push_bols(saved, serial)
+        if error:
+            return pda_redirect(selected_date, serial=serial,
+                                err=f'已保存 {len(saved)} 张 BOL，但推送失败：{error}')
     msg = f'已保存 {len(saved)} 张 BOL'
     if request.form.get('push_now'):
-        msg += f'，并已推送到 PDA 的 {pda.REMOTE_DIR}'
+        msg += f'，PDA 上的旧 BOL 已清空，并已推送到 {pda.REMOTE_DIR}'
     if skipped:
         msg += '；跳过不支持的文件：' + '、'.join(skipped)
     return pda_redirect(selected_date, serial=serial, msg=msg)
@@ -1146,10 +1150,11 @@ def pda_push_one(bol_id):
     bol = db.get_bol_file(bol_id)
     if not bol:
         return pda_redirect(selected_date, serial=serial, err='BOL 记录不存在。')
-    error = push_bol(bol, serial)
+    _, error = push_bols([bol], serial)
     if error:
         return pda_redirect(selected_date, serial=serial, err=error)
-    return pda_redirect(selected_date, serial=serial, msg=f"已推送 {bol['remote_name']}")
+    return pda_redirect(selected_date, serial=serial,
+                        msg=f"PDA 上的旧 BOL 已清空，已推送 {bol['remote_name']}")
 
 
 @app.route('/pda/push-pending', methods=['POST'])
@@ -1159,11 +1164,10 @@ def pda_push_pending():
     pending = [b for b in db.get_bol_files_by_date(selected_date) if not b['pushed_at']]
     if not pending:
         return pda_redirect(selected_date, serial=serial, msg='这一天的 BOL 都已推送过。')
-    for index, bol in enumerate(pending):
-        error = push_bol(bol, serial)
-        if error:
-            return pda_redirect(selected_date, serial=serial,
-                                err=f'已推送 {index} 张，其余失败：{error}')
+    pushed, error = push_bols(pending, serial)
+    if error:
+        return pda_redirect(selected_date, serial=serial,
+                            err=f'已推送 {pushed} 张，其余失败：{error}')
     return pda_redirect(selected_date, serial=serial, msg=f'已推送 {len(pending)} 张 BOL 到 PDA。')
 
 

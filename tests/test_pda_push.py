@@ -9,6 +9,10 @@ import unittest
 FAKE_ADB = textwrap.dedent('''\
     #!/bin/sh
     echo "$@" >> "$(dirname "$0")/calls.log"
+    if [ "$4" = "ls" ]; then
+        echo "BOL_old_task.jpg"
+        exit 0
+    fi
     if [ "$1" = "devices" ]; then
         echo "List of devices attached"
         echo "PDA123 device usb:1-1 product:ct40 model:CT40 device:ct40"
@@ -99,6 +103,13 @@ class PdaPushTest(unittest.TestCase):
         self.assertTrue(push_calls[0].startswith('-s PDA123 push '))
         self.assertTrue(push_calls[0].endswith(remote))
         self.assertTrue(any('MEDIA_SCANNER_SCAN_FILE' in c and remote in c for c in self.calls()))
+
+        # PDA 上上一个任务的 BOL 必须在推送前删除，避免选错。
+        calls = self.calls()
+        rm_index = next(i for i, c in enumerate(calls)
+                        if ' rm -f ' in f' {c} ' and 'BOL_old_task.jpg' in c)
+        push_index = next(i for i, c in enumerate(calls) if ' push ' in f' {c} ')
+        self.assertLess(rm_index, push_index)
 
     def test_push_reports_missing_device(self):
         with open(os.path.join(self.adb_dir, 'adb'), 'w') as handle:

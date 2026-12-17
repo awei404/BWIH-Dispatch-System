@@ -151,6 +151,27 @@ def pick_device(serial=''):
     return ready[0]
 
 
+def _media_scan(serial, remote_path):
+    # 通知相册刷新：新增的照片马上可选，删除的照片不再留下空白缩略图。失败不影响文件本身。
+    _run(['-s', serial, 'shell', 'am', 'broadcast', '-a',
+          'android.intent.action.MEDIA_SCANNER_SCAN_FILE',
+          '-d', f'file://{remote_path}'], timeout=20)
+
+
+def clear_remote_dir(serial=''):
+    """删除 PDA 上 BOL 文件夹里的旧照片，保证 PDA 上只剩这次推送的 BOL。返回 (设备, 删除数量)。"""
+    device = pick_device(serial)
+    target = ['-s', device['serial']]
+    listing = _run(target + ['shell', 'ls', REMOTE_DIR], timeout=20)
+    names = [n.strip() for n in listing.stdout.splitlines()
+             if n.strip() and 'No such file' not in n and '/' not in n.strip()]
+    for name in names:
+        remote_path = f'{REMOTE_DIR}/{name}'
+        _run(target + ['shell', 'rm', '-f', f"'{remote_path}'"], timeout=20)
+        _media_scan(device['serial'], remote_path)
+    return device, len(names)
+
+
 def push_file(local_path, remote_name, serial=''):
     """推送一个文件，返回 (设备, PDA 上的完整路径)。"""
     if not os.path.isfile(local_path):
@@ -163,8 +184,5 @@ def push_file(local_path, remote_name, serial=''):
     if result.returncode != 0:
         message = (result.stderr or result.stdout).strip().splitlines()
         raise PdaError('推送失败：' + (message[-1] if message else '未知错误'))
-    # 通知相册刷新，PDA 上的 App 选图时才能马上看到；失败不影响文件本身。
-    _run(target + ['shell', 'am', 'broadcast', '-a',
-                   'android.intent.action.MEDIA_SCANNER_SCAN_FILE',
-                   '-d', f'file://{remote_path}'], timeout=20)
+    _media_scan(device['serial'], remote_path)
     return device, remote_path
