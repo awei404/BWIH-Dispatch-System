@@ -1,12 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
 
 
 a = Analysis(
     ['desktop_app.py'],
     pathex=[],
     binaries=[],
-    datas=[('templates', 'templates'), ('static', 'static'), ('data', 'data')],
-    hiddenimports=['openpyxl'],
+    datas=[('templates', 'templates'), ('static', 'static'), ('data', 'data')]
+          + ([('platform-tools', 'platform-tools')] if os.path.isdir('platform-tools') else []),   # 自带 adb
+    hiddenimports=['openpyxl', 'certifi'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -47,6 +49,6 @@ app = BUNDLE(
     coll,
     name='BWIH调度系统.app',
     icon='packaging/assets/bwih-dispatch.icns',
-    version='1.9.0',
+    version='1.9.1',
     bundle_identifier='local.bwih.dispatch',
 )

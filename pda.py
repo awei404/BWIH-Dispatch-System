@@ -32,9 +32,14 @@ def local_adb_dir():
     return os.path.join(config.DATA_DIR, 'platform-tools')
 
 
+def bundled_adb_dir():
+    """安装包自带的 adb（2026-12-17 起打包时一起放进去，不用再下载）。"""
+    return os.path.join(config.RESOURCE_DIR, 'platform-tools')
+
+
 def find_adb():
-    """优先用本应用下载的 adb，其次系统 PATH 和 Android SDK 常见位置。"""
-    candidates = [os.path.join(local_adb_dir(), ADB_NAME)]
+    """优先用安装包自带的 adb，其次本应用下载的、系统 PATH 和 Android SDK 常见位置。"""
+    candidates = [os.path.join(bundled_adb_dir(), ADB_NAME), os.path.join(local_adb_dir(), ADB_NAME)]
     on_path = shutil.which('adb')
     if on_path:
         candidates.append(on_path)
@@ -55,6 +60,16 @@ def find_adb():
     return None
 
 
+def _ssl_context():
+    """打包后的程序找不到系统证书（Mac 上报 CERTIFICATE_VERIFY_FAILED），用 certifi 自带的证书。"""
+    import ssl
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
 def install_adb():
     """从 Google 官方地址下载 platform-tools 到本应用的数据目录。"""
     platform_key = 'linux' if sys.platform.startswith('linux') else sys.platform
@@ -62,7 +77,7 @@ def install_adb():
     if not url:
         raise PdaError('当前系统不支持自动下载 adb。')
     try:
-        with urllib.request.urlopen(url, timeout=120) as response:
+        with urllib.request.urlopen(url, timeout=120, context=_ssl_context()) as response:
             payload = response.read()
     except Exception as exc:
         raise PdaError(f'下载 adb 失败，请检查网络后重试：{exc}') from exc

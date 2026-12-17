@@ -8,7 +8,10 @@ python -m PyInstaller --noconfirm --clean --onedir --noconsole ^
   --add-data "templates;templates" ^
   --add-data "static;static" ^
   --add-data "data;data" ^
+  --add-data "platform-tools;platform-tools" ^
   --hidden-import openpyxl ^
+  --hidden-import certifi ^
+  --collect-data certifi ^
   desktop_app.py
 
 echo.

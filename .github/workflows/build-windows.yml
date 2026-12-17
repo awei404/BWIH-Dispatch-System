@@ -21,7 +21,17 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r requirements.txt pyinstaller
+      - name: Bundle adb (platform-tools)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
+          Expand-Archive pt.zip -DestinationPath pt-src
+          New-Item -ItemType Directory -Force -Path platform-tools
+          Copy-Item pt-src\platform-tools\adb.exe, pt-src\platform-tools\*.dll, pt-src\platform-tools\NOTICE.txt platform-tools\
       - run: packaging\build_windows.bat
+      - name: Check the bundled adb runs
+        shell: pwsh
+        run: '& "dist\BWIH Dispatch\_internal\platform-tools\adb.exe" version'
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -50,7 +60,17 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r requirements.txt pyinstaller
+      - name: Bundle adb (platform-tools)
+        run: |
+          curl -fsSL -o pt.zip https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
+          unzip -q pt.zip -d pt-src
+          mkdir -p platform-tools
+          cp pt-src/platform-tools/adb pt-src/platform-tools/NOTICE.txt platform-tools/
       - run: zsh packaging/build_macos_dmg.sh
+      - name: Check the bundled adb runs
+        run: |
+          ADB=$(find "release/BWIH调度系统.app" -path '*platform-tools/adb' -type f | head -1)
+          echo "$ADB"; "$ADB" version
       - uses: actions/upload-artifact@v4
         with:
           name: BWIH-Dispatch-macOS

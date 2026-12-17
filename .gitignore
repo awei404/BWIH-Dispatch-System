@@ -34,3 +34,4 @@ release/
 packaging/assets/*.png
 packaging/assets/*.iconset/
 bol/
+platform-tools/
