@@ -42,7 +42,7 @@ jobs:
             release/BWIH-Dispatch-Windows-x64.zip
 
   build-macos:
-    runs-on: macos-14   # Apple Silicon
+    runs-on: macos-latest   # Apple Silicon
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
