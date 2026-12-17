@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}BOL 推送到 PDA - BWIH{% endblock %}
+
+{% block content %}
+{% set ready_devices = devices|selectattr('ready')|list %}
+<section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+    <header class="bg-gradient-to-r from-blue-700 to-blue-500 px-6 py-7 text-white md:px-8">
+        <p class="mb-2 text-xs font-semibold tracking-[0.18em] text-blue-100">BOL → PDA</p>
+        <h1 class="text-2xl font-bold md:text-3xl">BOL 照片推送到 PDA</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
+            PDA 用数据线连接这台电脑，选好发车任务和 BOL 照片，一键放进 PDA 的
+            <code class="rounded bg-white/15 px-1">{{ remote_dir }}</code> 文件夹，PDA 上选图时直接选。
+        </p>
+    </header>
+
+    <div class="p-6 md:p-8 space-y-7">
+        {% if message %}
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ error }}</div>
+        {% endif %}
+
+        <!-- 1. PDA 连接状态 -->
+        <div class="rounded-xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-semibold text-slate-900">① PDA 连接</h2>
+                <a href="{{ url_for('pda_page', date=selected_date, checkin=selected_checkin) }}"
+                   class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">刷新</a>
+            </div>
+
+            {% if not adb_path %}
+            <div class="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-semibold">首次使用需要安装 adb（安卓官方的 USB 传输工具，约 10MB）。</p>
+                <form method="post" action="{{ url_for('pda_install_adb') }}" class="mt-3">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <button class="rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white hover:bg-amber-700">下载 adb</button>
+                </form>
+            </div>
+            {% elif device_error %}
+            <p class="mt-4 text-sm text-red-700">{{ device_error }}</p>
+            {% elif not devices %}
+            <div class="mt-4 text-sm text-slate-700">
+                <p class="font-semibold text-red-700">没有检测到 PDA。</p>
+                <ol class="mt-2 list-decimal space-y-1 pl-5">
+                    <li>PDA：设置 → 关于手机，连续点「版本号」7 次，打开开发者选项。</li>
+                    <li>设置 → 开发者选项 → 打开「USB 调试」。</li>
+                    <li>用数据线连接电脑，PDA 弹出「允许 USB 调试吗？」时勾选「始终允许」并点允许。</li>
+                    <li>回到这里点「刷新」。</li>
+                </ol>
+            </div>
+            {% else %}
+            <ul class="mt-4 space-y-2">
+                {% for d in devices %}
+                <li class="flex items-center gap-3 text-sm">
+                    <span class="h-2.5 w-2.5 rounded-full {{ 'bg-green-500' if d.ready else 'bg-amber-500' }}"></span>
+                    <span class="font-semibold text-slate-900">{{ d.model }}</span>
+                    <span class="{{ 'text-green-700' if d.ready else 'text-amber-700' }}">{{ d.state_text }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <!-- 2. 上传 BOL -->
+        <form method="post" action="{{ url_for('pda_upload') }}" enctype="multipart/form-data"
+              class="rounded-xl border border-slate-200 p-5 space-y-4">
+            <h2 class="font-semibold text-slate-900">② 选择发车任务和 BOL 照片</h2>
+            <input type="hidden" name="date" value="{{ selected_date }}">
+            <div class="grid gap-4 md:grid-cols-2">
+                <label class="block">
+                    <span class="mb-1 block text-sm text-slate-500">发车任务（{{ selected_date }}）</span>
+                    <select name="checkin_id" class="w-full rounded-lg border border-slate-300 px-3 py-2.5">
+                        <option value="">不关联任务</option>
+                        {% for c in checkins %}
+                        <option value="{{ c.id }}" {% if c.id == selected_checkin %}selected{% endif %}>
+                            {{ c.dms_task_id or '无 MT' }} · {{ c.driver_name }} · {{ c.route or '-' }} · {{ c.truck or '' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm text-slate-500">BOL 照片（可多选，JPG / PNG / PDF）</span>
+                    <input type="file" name="bol_files" multiple required
+                           accept=".jpg,.jpeg,.png,.webp,.heic,.pdf,image/*,application/pdf"
+                           class="w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2">
+                </label>
+            </div>
+            {% if ready_devices|length > 1 %}
+            <label class="block">
+                <span class="mb-1 block text-sm text-slate-500">推送到哪台 PDA</span>
+                <select name="serial" class="w-full rounded-lg border border-slate-300 px-3 py-2.5">
+                    {% for d in ready_devices %}
+                    <option value="{{ d.serial }}" {% if d.serial == selected_serial %}selected{% endif %}>{{ d.model }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% endif %}
+            <div class="flex flex-wrap items-center gap-4">
+                <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="push_now" value="1" {% if ready_devices %}checked{% endif %}>
+                    保存后立即推送到 PDA
+                </label>
+                <button class="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">上传</button>
+            </div>
+        </form>
+
+        <!-- 3. 当天 BOL -->
+        <div class="rounded-xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-semibold text-slate-900">③ {{ selected_date }} 的 BOL</h2>
+                <div class="flex flex-wrap items-center gap-2">
+                    <form method="get" action="{{ url_for('pda_page') }}" class="flex items-center gap-2">
+                        <input type="date" name="date" value="{{ selected_date }}"
+                               class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+                        <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">查看</button>
+                    </form>
+                    {% if bol_files %}
+                    <form method="post" action="{{ url_for('pda_push_pending') }}">
+                        <input type="hidden" name="date" value="{{ selected_date }}">
+                        <input type="hidden" name="serial" value="{{ selected_serial }}">
+                        <button class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">推送全部未推送</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if bol_files %}
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr><th class="text-left">BOL</th><th class="text-left">任务</th><th class="text-left">PDA 文件名</th><th class="text-left">状态</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bol_files %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('bol_file', filename=b.stored_name) }}" target="_blank">
+                                    {% if b.stored_name.lower().endswith('.pdf') or b.stored_name.lower().endswith('.heic') %}
+                                    <span class="inline-block rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">{{ b.original_name }}</span>
+                                    {% else %}
+                                    <img src="{{ url_for('bol_file', filename=b.stored_name) }}" alt="{{ b.original_name }}"
+                                         class="h-16 w-16 rounded object-cover ring-1 ring-slate-200">
+                                    {% endif %}
+                                </a>
+                            </td>
+                            <td>
+                                {% if b.checkin_id %}
+                                <a class="text-blue-700 hover:underline" href="{{ url_for('record_detail', checkin_id=b.checkin_id) }}">
+                                    {{ b.dms_task_id or '无 MT' }} · {{ b.driver_name }}</a>
+                                <div class="text-xs text-slate-500">{{ b.route or '' }} {{ b.truck or '' }}</div>
+                                {% else %}<span class="text-slate-400">未关联</span>{% endif %}
+                            </td>
+                            <td class="font-mono text-xs">{{ b.remote_name }}</td>
+                            <td>
+                                {% if b.pushed_at %}
+                                <span class="text-green-700">已推送</span>
+                                <div class="text-xs text-slate-500">{{ b.pushed_at }} · {{ b.pushed_device }}</div>
+                                {% else %}
+                                <span class="text-amber-700">未推送</span>
+                                {% if b.last_error %}<div class="text-xs text-red-600">{{ b.last_error }}</div>{% endif %}
+                                {% endif %}
+                            </td>
+                            <td class="whitespace-nowrap text-right">
+                                <form method="post" action="{{ url_for('pda_push_one', bol_id=b.id) }}" class="inline">
+                                    <input type="hidden" name="date" value="{{ selected_date }}">
+                                    <input type="hidden" name="serial" value="{{ selected_serial }}">
+                                    <button class="rounded border border-blue-300 px-2 py-1 text-blue-700 hover:bg-blue-50">
+                                        {{ '重新推送' if b.pushed_at else '推送' }}</button>
+                                </form>
+                                <form method="post" action="{{ url_for('pda_delete', bol_id=b.id) }}" class="inline"
+                                      onsubmit="return confirm('删除电脑上的这张 BOL？');">
+                                    <input type="hidden" name="date" value="{{ selected_date }}">
+                                    <button class="rounded border border-slate-300 px-2 py-1 text-slate-600 hover:bg-slate-50">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="mt-4 text-sm text-slate-500">这一天还没有上传 BOL。</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

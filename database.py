@@ -189,6 +189,24 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_dms_tasks_date ON dms_tasks(operational_date);
             CREATE INDEX IF NOT EXISTS idx_dms_tasks_carrier ON dms_tasks(carrier_id);
             CREATE INDEX IF NOT EXISTS idx_dms_tasks_checkin ON dms_tasks(matched_checkin_id);
+
+            -- 发车 BOL 照片：保存在本机，并记录推送到 PDA 的情况。
+            CREATE TABLE IF NOT EXISTS bol_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                checkin_id INTEGER,
+                operational_date DATE NOT NULL,
+                original_name TEXT DEFAULT '',
+                stored_name TEXT NOT NULL,
+                remote_name TEXT DEFAULT '',
+                uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                pushed_at DATETIME,
+                pushed_device TEXT DEFAULT '',
+                push_count INTEGER DEFAULT 0,
+                last_error TEXT DEFAULT '',
+                FOREIGN KEY (checkin_id) REFERENCES checkins(id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_bol_files_date ON bol_files(operational_date);
         ''')
 
         for carrier_name, aliases in DEFAULT_CARRIERS.items():
@@ -1001,6 +1019,55 @@ def get_driver_score_adjustments(driver_id, limit=10):
         return [dict(row) for row in rows]
 
 
+# ========== BOL 照片 / PDA 推送 ==========
+
+def create_bol_file(operational_date, original_name, stored_name, remote_name, checkin_id=None):
+    with get_db() as conn:
+        cursor = conn.execute('''
+            INSERT INTO bol_files (checkin_id, operational_date, original_name, stored_name, remote_name)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (checkin_id, operational_date, original_name, stored_name, remote_name))
+        return cursor.lastrowid
+
+
+def get_bol_file(bol_id):
+    with get_db() as conn:
+        row = conn.execute('SELECT * FROM bol_files WHERE id = ?', (bol_id,)).fetchone()
+        return dict(row) if row else None
+
+
+def get_bol_files_by_date(operational_date):
+    with get_db() as conn:
+        rows = conn.execute('''
+            SELECT b.*, ch.dms_task_id, ch.route, ch.truck, d.name AS driver_name
+            FROM bol_files b
+            LEFT JOIN checkins ch ON b.checkin_id = ch.id
+            LEFT JOIN drivers d ON ch.driver_id = d.id
+            WHERE b.operational_date = ?
+            ORDER BY b.uploaded_at DESC, b.id DESC
+        ''', (operational_date,)).fetchall()
+        return [dict(r) for r in rows]
+
+
+def mark_bol_pushed(bol_id, device_name):
+    with get_db() as conn:
+        conn.execute('''
+            UPDATE bol_files
+            SET pushed_at = ?, pushed_device = ?, push_count = push_count + 1, last_error = ''
+            WHERE id = ?
+        ''', (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), device_name, bol_id))
+
+
+def mark_bol_push_failed(bol_id, error):
+    with get_db() as conn:
+        conn.execute('UPDATE bol_files SET last_error = ? WHERE id = ?', (error, bol_id))
+
+
+def delete_bol_file(bol_id):
+    with get_db() as conn:
+        conn.execute('DELETE FROM bol_files WHERE id = ?', (bol_id,))
+
+
 # ========== Check-in 记录 ==========
 
 def get_checkins_by_date(record_date):
@@ -1075,6 +1142,7 @@ def delete_checkin(checkin_id):
             'UPDATE dms_tasks SET matched_checkin_id = NULL WHERE matched_checkin_id = ?',
             (checkin_id,),
         )
+        conn.execute('UPDATE bol_files SET checkin_id = NULL WHERE checkin_id = ?', (checkin_id,))
         cursor = conn.execute('DELETE FROM checkins WHERE id = ?', (checkin_id,))
         return cursor.rowcount > 0
 

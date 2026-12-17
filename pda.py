@@ -1,0 +1,170 @@
+"""通过 USB（adb）把 BOL 照片推送到安卓 PDA。
+
+PDA 需要打开「开发者选项 → USB 调试」，用数据线连上这台电脑，
+并在 PDA 上点「允许 USB 调试」。文件放进 PDA 的 Pictures/BOL 文件夹，
+在相册或文件管理里都能看到，PDA 上的 App 选图时直接选即可。
+"""
+import io
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import urllib.request
+import zipfile
+
+import config
+
+REMOTE_DIR = '/sdcard/Pictures/BOL'
+ADB_DOWNLOAD_URLS = {
+    'win32': 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip',
+    'darwin': 'https://dl.google.com/android/repository/platform-tools-latest-darwin.zip',
+    'linux': 'https://dl.google.com/android/repository/platform-tools-latest-linux.zip',
+}
+ADB_NAME = 'adb.exe' if sys.platform == 'win32' else 'adb'
+
+
+class PdaError(Exception):
+    pass
+
+
+def local_adb_dir():
+    return os.path.join(config.DATA_DIR, 'platform-tools')
+
+
+def find_adb():
+    """优先用本应用下载的 adb，其次系统 PATH 和 Android SDK 常见位置。"""
+    candidates = [os.path.join(local_adb_dir(), ADB_NAME)]
+    on_path = shutil.which('adb')
+    if on_path:
+        candidates.append(on_path)
+    home = os.path.expanduser('~')
+    if sys.platform == 'win32':
+        candidates.append(os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Android', 'Sdk', 'platform-tools', ADB_NAME))
+    elif sys.platform == 'darwin':
+        candidates += [
+            os.path.join(home, 'Library', 'Android', 'sdk', 'platform-tools', ADB_NAME),
+            '/opt/homebrew/bin/adb',
+            '/usr/local/bin/adb',
+        ]
+    else:
+        candidates.append(os.path.join(home, 'Android', 'Sdk', 'platform-tools', ADB_NAME))
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return None
+
+
+def install_adb():
+    """从 Google 官方地址下载 platform-tools 到本应用的数据目录。"""
+    platform_key = 'linux' if sys.platform.startswith('linux') else sys.platform
+    url = ADB_DOWNLOAD_URLS.get(platform_key)
+    if not url:
+        raise PdaError('当前系统不支持自动下载 adb。')
+    try:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            payload = response.read()
+    except Exception as exc:
+        raise PdaError(f'下载 adb 失败，请检查网络后重试：{exc}') from exc
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            archive.extractall(config.DATA_DIR)
+    except zipfile.BadZipFile as exc:
+        raise PdaError('下载的 adb 文件损坏，请重试。') from exc
+    adb_path = os.path.join(local_adb_dir(), ADB_NAME)
+    if not os.path.isfile(adb_path):
+        raise PdaError('adb 解压后没有找到可执行文件。')
+    if sys.platform != 'win32':
+        for name in os.listdir(local_adb_dir()):
+            path = os.path.join(local_adb_dir(), name)
+            if os.path.isfile(path):
+                os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return adb_path
+
+
+def _run(args, timeout=60):
+    adb = find_adb()
+    if not adb:
+        raise PdaError('还没有安装 adb，请先在 PDA 页面点「下载 adb」。')
+    kwargs = {}
+    if sys.platform == 'win32':
+        # 打包后的 Windows 程序没有控制台，避免每次调用 adb 都闪出黑窗口。
+        kwargs['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    try:
+        result = subprocess.run(
+            [adb, *args], capture_output=True, text=True,
+            encoding='utf-8', errors='replace', timeout=timeout, **kwargs
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise PdaError('PDA 没有响应，请重新插拔数据线后再试。') from exc
+    except OSError as exc:
+        raise PdaError(f'无法运行 adb：{exc}') from exc
+    return result
+
+
+DEVICE_STATE_TEXT = {
+    'device': '已连接',
+    'unauthorized': '未授权：请在 PDA 屏幕上点「允许 USB 调试」',
+    'offline': '离线：请重新插拔数据线',
+    'no permissions': '没有权限：请重新插拔数据线',
+}
+
+
+def list_devices():
+    result = _run(['devices', '-l'], timeout=20)
+    devices = []
+    for line in result.stdout.splitlines()[1:]:
+        line = line.strip()
+        if not line or line.startswith('*'):
+            continue
+        parts = line.split()
+        serial = parts[0]
+        rest = parts[1:]
+        state = rest[0] if rest else 'unknown'
+        if state == 'no' and len(rest) > 1 and rest[1] == 'permissions':
+            state = 'no permissions'
+        info = dict(item.split(':', 1) for item in rest if ':' in item)
+        devices.append({
+            'serial': serial,
+            'state': state,
+            'ready': state == 'device',
+            'state_text': DEVICE_STATE_TEXT.get(state, state),
+            'model': (info.get('model') or info.get('product') or serial).replace('_', ' '),
+        })
+    return devices
+
+
+def pick_device(serial=''):
+    devices = list_devices()
+    ready = [d for d in devices if d['ready']]
+    if serial:
+        for device in devices:
+            if device['serial'] == serial:
+                if not device['ready']:
+                    raise PdaError(f"{device['model']}：{device['state_text']}")
+                return device
+        raise PdaError('选择的 PDA 已断开，请刷新页面。')
+    if not ready:
+        if devices:
+            raise PdaError(f"{devices[0]['model']}：{devices[0]['state_text']}")
+        raise PdaError('没有检测到 PDA。请用数据线连接，并在 PDA 上打开 USB 调试。')
+    return ready[0]
+
+
+def push_file(local_path, remote_name, serial=''):
+    """推送一个文件，返回 (设备, PDA 上的完整路径)。"""
+    if not os.path.isfile(local_path):
+        raise PdaError('电脑上的 BOL 文件已不存在。')
+    device = pick_device(serial)
+    target = ['-s', device['serial']]
+    remote_path = f'{REMOTE_DIR}/{remote_name}'
+    _run(target + ['shell', 'mkdir', '-p', REMOTE_DIR], timeout=20)
+    result = _run(target + ['push', local_path, remote_path], timeout=180)
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout).strip().splitlines()
+        raise PdaError('推送失败：' + (message[-1] if message else '未知错误'))
+    # 通知相册刷新，PDA 上的 App 选图时才能马上看到；失败不影响文件本身。
+    _run(target + ['shell', 'am', 'broadcast', '-a',
+                   'android.intent.action.MEDIA_SCANNER_SCAN_FILE',
+                   '-d', f'file://{remote_path}'], timeout=20)
+    return device, remote_path
