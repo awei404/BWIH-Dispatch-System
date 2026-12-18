@@ -6,10 +6,12 @@ PDA 需要打开「开发者选项 → USB 调试」，用数据线连上这台�
 """
 import io
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 
@@ -278,3 +280,49 @@ def open_screen(serial=''):
         errors = [line for line in lines if 'ERROR' in line] or lines
         raise PdaError('PDA 屏幕打开失败：' + (errors[-1] if errors else f'退出码 {code}'))
     return device
+
+
+WIRELESS_PORT = 5555
+
+
+def wifi_ip(serial):
+    result = _run(['-s', serial, 'shell', 'ip', '-f', 'inet', 'addr', 'show', 'wlan0'], timeout=20)
+    match = re.search(r'inet (\d+\.\d+\.\d+\.\d+)/', result.stdout)
+    return match.group(1) if match else ''
+
+
+def connect_wireless(address):
+    address = address.strip()
+    if not re.fullmatch(r'\d+\.\d+\.\d+\.\d+(:\d+)?', address):
+        raise PdaError('请输入 PDA 的 IP，例如 192.168.1.23 或 192.168.1.23:5555。')
+    if ':' not in address:
+        address = f'{address}:{WIRELESS_PORT}'
+    result = _run(['connect', address], timeout=20)
+    output = (result.stdout + result.stderr).strip()
+    if 'connected' not in output or 'cannot' in output or 'failed' in output:
+        raise PdaError(f'无线连接失败：{output or "没有响应"}。PDA 和电脑要连同一个 Wi-Fi。')
+    return address
+
+
+def enable_wireless(serial=''):
+    """PDA 还插着线的时候调用：打开 PDA 的无线 adb 并连上，之后可以拔线拿走。返回地址。
+
+    PDA 重启后无线 adb 会关掉，需要插线再点一次。
+    """
+    device = pick_device(serial)
+    if ':' in device['serial']:
+        return device['serial']
+    ip = wifi_ip(device['serial'])
+    if not ip:
+        raise PdaError('PDA 没有连 Wi-Fi，请先让 PDA 连上和这台电脑同一个 Wi-Fi。')
+    result = _run(['-s', device['serial'], 'tcpip', str(WIRELESS_PORT)], timeout=20)
+    if result.returncode != 0:
+        raise PdaError('打开无线连接失败：' + (result.stderr or result.stdout).strip())
+    last_error = None
+    for _ in range(5):   # PDA 切到无线模式要一两秒
+        time.sleep(1)
+        try:
+            return connect_wireless(f'{ip}:{WIRELESS_PORT}')
+        except PdaError as exc:
+            last_error = exc
+    raise last_error

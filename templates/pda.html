@@ -68,6 +68,16 @@
                 {% endfor %}
             </ul>
             {% if ready_devices %}
+            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-sm">
+                {% if usb_devices %}
+                <form method="post" action="{{ url_for('pda_wireless') }}">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <input type="hidden" name="serial" value="{{ usb_devices[0].serial }}">
+                    <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">切换到无线连接</button>
+                </form>
+                <span class="text-xs text-slate-500">PDA 和电脑连同一个 Wi-Fi，点完就可以拔线，拿走用电脑也能连着。</span>
+                {% endif %}
+            </div>
             {% if scrcpy_path %}
             <p class="mt-3 text-xs leading-5 text-slate-500">
                 「在电脑上操作 PDA」会打开一个显示 PDA 屏幕的窗口：用鼠标点、键盘打字，直接在电脑上完成 PDA App 里的选图和上传。
@@ -77,6 +87,74 @@
             <p class="mt-3 text-xs text-slate-500">没有找到投屏工具 scrcpy，安装最新版调度系统后即可在电脑上直接操作 PDA。</p>
             {% endif %}
             {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- PDA 操作记录 -->
+        <div class="rounded-xl border border-slate-200 p-5" id="recorder">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-semibold text-slate-900">PDA 操作记录</h2>
+                <form method="post" action="{{ url_for('pda_wireless') }}" class="flex items-center gap-2 text-sm">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <input name="address" placeholder="PDA 的 IP，如 192.168.1.23"
+                           class="w-52 rounded-lg border border-slate-300 px-2 py-1.5">
+                    <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">无线重连</button>
+                </form>
+            </div>
+            <p class="mt-2 text-xs leading-5 text-slate-500">
+                同事照常在 PDA 上用 GOFO，这里每当画面变化就记下页面上的按钮、输入框、提示文字和截图，用来把 GOFO 的功能做到电脑上。
+                只读，不会点 PDA。记录只存在这台电脑上，导出 zip 才会带走。<b class="text-slate-700">截图里会有真实单号，开始前请先告知使用 PDA 的同事。</b>
+            </p>
+
+            {% if recorder.running %}
+            <div class="mt-4 flex flex-wrap items-center gap-4 rounded-lg bg-red-50 p-4 text-sm">
+                <span class="flex items-center gap-2 font-semibold text-red-700"><span class="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600"></span>记录中</span>
+                <span>已记 <b id="rec-screens">{{ recorder.screens }}</b> 个画面</span>
+                <span class="text-slate-600">最近：<span id="rec-last">{{ recorder.last_activity or '-' }} {{ recorder.last_change }}</span></span>
+                <span class="text-slate-600" id="rec-status">{{ recorder.status }}</span>
+                <form method="post" action="{{ url_for('pda_record_stop') }}" class="ml-auto">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <button class="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700">停止记录</button>
+                </form>
+            </div>
+            <script>
+                setInterval(async () => {
+                    const s = await (await fetch('{{ url_for('pda_record_status') }}')).json();
+                    if (!s.running) { location.reload(); return; }
+                    document.getElementById('rec-screens').textContent = s.screens;
+                    document.getElementById('rec-last').textContent = (s.last_activity || '-') + ' ' + s.last_change;
+                    document.getElementById('rec-status').textContent = s.status + (s.error ? '（' + s.error + '）' : '');
+                }, 3000);
+            </script>
+            {% elif ready_devices %}
+            <form method="post" action="{{ url_for('pda_record_start') }}" class="mt-4 flex flex-wrap items-center gap-4 text-sm">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <input type="hidden" name="serial" value="{{ selected_serial }}">
+                <label class="flex items-center gap-2 text-slate-700">
+                    <input type="checkbox" name="all_apps" value="1"> 也记录 GOFO 以外的画面
+                </label>
+                <button class="rounded-lg bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-900">开始记录</button>
+            </form>
+            {% else %}
+            <p class="mt-4 text-sm text-slate-500">先连接 PDA 才能记录。</p>
+            {% endif %}
+
+            {% if recordings %}
+            <ul class="mt-4 divide-y divide-slate-100 text-sm">
+                {% for r in recordings %}
+                <li class="flex items-center gap-3 py-2">
+                    <span class="font-mono text-slate-700">{{ r.name }}</span>
+                    <span class="text-slate-500">{{ r.screens }} 个画面</span>
+                    <a href="{{ url_for('pda_record_download', name=r.name) }}"
+                       class="ml-auto rounded border border-blue-300 px-2 py-1 text-blue-700 hover:bg-blue-50">导出 zip</a>
+                    <form method="post" action="{{ url_for('pda_record_delete', name=r.name) }}"
+                          onsubmit="return confirm('删除这段记录？');">
+                        <input type="hidden" name="date" value="{{ selected_date }}">
+                        <button class="rounded border border-slate-300 px-2 py-1 text-slate-600 hover:bg-slate-50">删除</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
             {% endif %}
         </div>
 

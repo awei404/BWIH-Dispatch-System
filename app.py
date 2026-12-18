@@ -10,6 +10,7 @@ import pandas as pd
 import config
 import database as db
 import pda
+import pda_recorder
 
 app = Flask(
     __name__,
@@ -1074,6 +1075,9 @@ def pda_page():
         'pda.html',
         adb_path=adb_path,
         scrcpy_path=pda.find_scrcpy(),
+        usb_devices=[d for d in devices if d['ready'] and ':' not in d['serial']],
+        recorder=pda_recorder.status(),
+        recordings=pda_recorder.list_recordings(),
         devices=devices,
         device_error=device_error,
         checkins=db.get_checkins_by_date(selected_date),
@@ -1108,6 +1112,60 @@ def pda_screen():
         return pda_redirect(selected_date, serial=serial, err=str(exc))
     return pda_redirect(selected_date, serial=serial,
                         msg=f"已在电脑上打开 {device['model']} 的屏幕窗口，用鼠标点、键盘打字即可操作 PDA。")
+
+
+@app.route('/pda/wireless', methods=['POST'])
+def pda_wireless():
+    selected_date = request.form.get('date', '')
+    serial = request.form.get('serial', '')
+    address = request.form.get('address', '').strip()
+    try:
+        address = pda.connect_wireless(address) if address else pda.enable_wireless(serial)
+    except pda.PdaError as exc:
+        return pda_redirect(selected_date, err=str(exc))
+    return pda_redirect(selected_date, serial=address,
+                        msg=f'已无线连接 PDA（{address}），现在可以拔掉数据线。PDA 重启后需要插线再点一次。')
+
+
+@app.route('/pda/record/start', methods=['POST'])
+def pda_record_start():
+    selected_date = request.form.get('date', '')
+    serial = request.form.get('serial', '')
+    package = '' if request.form.get('all_apps') else pda_recorder.DEFAULT_PACKAGE
+    try:
+        device = pda_recorder.start(serial, package)
+    except pda.PdaError as exc:
+        return pda_redirect(selected_date, err=str(exc))
+    return pda_redirect(selected_date, serial=serial,
+                        msg=f"开始记录 {device['model']} 的操作画面。用完回到这里点「停止记录」。")
+
+
+@app.route('/pda/record/stop', methods=['POST'])
+def pda_record_stop():
+    pda_recorder.stop()
+    state = pda_recorder.status()
+    return pda_redirect(request.form.get('date', ''), msg=f"已停止记录，共记下 {state['screens']} 个画面。")
+
+
+@app.route('/pda/record/status')
+def pda_record_status():
+    return jsonify(pda_recorder.status())
+
+
+@app.route('/pda/record/<name>.zip')
+def pda_record_download(name):
+    try:
+        buffer = pda_recorder.export_zip(name)
+    except pda.PdaError as exc:
+        return str(exc), 404
+    return send_file(buffer, mimetype='application/zip', as_attachment=True,
+                     download_name=f'PDA操作记录_{name}.zip')
+
+
+@app.route('/pda/record/<name>/delete', methods=['POST'])
+def pda_record_delete(name):
+    pda_recorder.delete_recording(name)
+    return pda_redirect(request.form.get('date', ''), msg='已删除这段记录。')
 
 
 @app.route('/pda/upload', methods=['POST'])
