@@ -57,9 +57,26 @@
                     <span class="h-2.5 w-2.5 rounded-full {{ 'bg-green-500' if d.ready else 'bg-amber-500' }}"></span>
                     <span class="font-semibold text-slate-900">{{ d.model }}</span>
                     <span class="{{ 'text-green-700' if d.ready else 'text-amber-700' }}">{{ d.state_text }}</span>
+                    {% if d.ready and scrcpy_path %}
+                    <form method="post" action="{{ url_for('pda_screen') }}" class="ml-auto">
+                        <input type="hidden" name="date" value="{{ selected_date }}">
+                        <input type="hidden" name="serial" value="{{ d.serial }}">
+                        <button class="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-900">在电脑上操作 PDA</button>
+                    </form>
+                    {% endif %}
                 </li>
                 {% endfor %}
             </ul>
+            {% if ready_devices %}
+            {% if scrcpy_path %}
+            <p class="mt-3 text-xs leading-5 text-slate-500">
+                「在电脑上操作 PDA」会打开一个显示 PDA 屏幕的窗口：用鼠标点、键盘打字，直接在电脑上完成 PDA App 里的选图和上传。
+                把电脑上的文件拖进窗口，会放进 PDA 的 <code>{{ remote_dir }}</code> 文件夹。关掉窗口不影响 PDA。
+            </p>
+            {% else %}
+            <p class="mt-3 text-xs text-slate-500">没有找到投屏工具 scrcpy，安装最新版调度系统后即可在电脑上直接操作 PDA。</p>
+            {% endif %}
+            {% endif %}
             {% endif %}
         </div>
 

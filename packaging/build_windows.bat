@@ -9,6 +9,7 @@ python -m PyInstaller --noconfirm --clean --onedir --noconsole ^
   --add-data "static;static" ^
   --add-data "data;data" ^
   --add-data "platform-tools;platform-tools" ^
+  --add-data "scrcpy;scrcpy" ^
   --hidden-import openpyxl ^
   --hidden-import certifi ^
   --collect-data certifi ^

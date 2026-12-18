@@ -2,6 +2,9 @@ name: Build Windows desktop app
 
 # 2026-12-17: also builds the macOS (Apple Silicon) DMG, so one tag publishes both installers.
 
+env:
+  SCRCPY_VERSION: v5.1   # 在电脑上显示并操作 PDA 的投屏工具
+
 on:
   workflow_dispatch:
   push:
@@ -28,10 +31,23 @@ jobs:
           Expand-Archive pt.zip -DestinationPath pt-src
           New-Item -ItemType Directory -Force -Path platform-tools
           Copy-Item pt-src\platform-tools\adb.exe, pt-src\platform-tools\*.dll, pt-src\platform-tools\NOTICE.txt platform-tools\
+      - name: Bundle scrcpy
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Genymobile/scrcpy/releases/download/${env:SCRCPY_VERSION}/scrcpy-win64-${env:SCRCPY_VERSION}.zip" -OutFile scrcpy.zip
+          Expand-Archive scrcpy.zip -DestinationPath scrcpy-src
+          New-Item -ItemType Directory -Force -Path scrcpy
+          # adb 用 platform-tools 里那份，两份不同版本的 adb 会互相踢掉对方的服务。
+          Get-ChildItem "scrcpy-src\scrcpy-win64-${env:SCRCPY_VERSION}" -File |
+            Where-Object { $_.Name -notmatch '^(adb\.exe|AdbWin.*\.dll|.*\.bat|.*\.vbs)$' } |
+            Copy-Item -Destination scrcpy\
       - run: packaging\build_windows.bat
       - name: Check the bundled adb runs
         shell: pwsh
-        run: '& "dist\BWIH Dispatch\_internal\platform-tools\adb.exe" version'
+        run: |
+          & "dist\BWIH Dispatch\_internal\platform-tools\adb.exe" version
+          & "dist\BWIH Dispatch\_internal\scrcpy\scrcpy.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "bundled scrcpy does not run" }
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -66,11 +82,22 @@ jobs:
           unzip -q pt.zip -d pt-src
           mkdir -p platform-tools
           cp pt-src/platform-tools/adb pt-src/platform-tools/NOTICE.txt platform-tools/
+      - name: Bundle scrcpy
+        run: |
+          curl -fsSL -o scrcpy.tar.gz "https://github.com/Genymobile/scrcpy/releases/download/${SCRCPY_VERSION}/scrcpy-macos-aarch64-${SCRCPY_VERSION}.tar.gz"
+          mkdir -p scrcpy-src scrcpy
+          tar xzf scrcpy.tar.gz -C scrcpy-src
+          SRC="scrcpy-src/scrcpy-macos-aarch64-${SCRCPY_VERSION}"
+          # adb 用 platform-tools 里那份，两份不同版本的 adb 会互相踢掉对方的服务。
+          cp "$SRC/scrcpy" "$SRC/scrcpy-server" "$SRC/scrcpy.png" "$SRC/disconnected.png" "$SRC/LICENSE" scrcpy/
+          codesign --force --sign - scrcpy/scrcpy
       - run: zsh packaging/build_macos_dmg.sh
       - name: Check the bundled adb runs
         run: |
           ADB=$(find "release/BWIH调度系统.app" -path '*platform-tools/adb' -type f | head -1)
           echo "$ADB"; "$ADB" version
+          SCRCPY=$(find "release/BWIH调度系统.app" -path '*scrcpy/scrcpy' -type f | head -1)
+          echo "$SCRCPY"; "$SCRCPY" --version
       - uses: actions/upload-artifact@v4
         with:
           name: BWIH-Dispatch-macOS

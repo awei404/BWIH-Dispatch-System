@@ -22,6 +22,8 @@ ADB_DOWNLOAD_URLS = {
     'linux': 'https://dl.google.com/android/repository/platform-tools-latest-linux.zip',
 }
 ADB_NAME = 'adb.exe' if sys.platform == 'win32' else 'adb'
+SCRCPY_NAME = 'scrcpy.exe' if sys.platform == 'win32' else 'scrcpy'
+SCRCPY_STARTUP_SECONDS = 3
 
 
 class PdaError(Exception):
@@ -201,3 +203,78 @@ def push_file(local_path, remote_name, serial=''):
         raise PdaError('推送失败：' + (message[-1] if message else '未知错误'))
     _media_scan(device['serial'], remote_path)
     return device, remote_path
+
+
+def bundled_scrcpy_dir():
+    """安装包自带的 scrcpy（开源的安卓投屏工具，Apache 2.0），在电脑上显示并操作 PDA。"""
+    return os.path.join(config.RESOURCE_DIR, 'scrcpy')
+
+
+def find_scrcpy():
+    candidates = [os.path.join(bundled_scrcpy_dir(), SCRCPY_NAME),
+                  os.path.join(config.DATA_DIR, 'scrcpy', SCRCPY_NAME)]
+    on_path = shutil.which('scrcpy')
+    if on_path:
+        candidates.append(on_path)
+    if sys.platform == 'darwin':
+        candidates += ['/opt/homebrew/bin/scrcpy', '/usr/local/bin/scrcpy']
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return None
+
+
+def scrcpy_log_path():
+    return os.path.join(config.DATA_DIR, 'scrcpy.log')
+
+
+def open_screen(serial=''):
+    """在电脑上打开 PDA 的屏幕窗口，可以用鼠标键盘直接操作 PDA 上的 App。返回设备。
+
+    把电脑上的文件拖进窗口，会直接放到 PDA 的 BOL 文件夹。
+    """
+    scrcpy = find_scrcpy()
+    if not scrcpy:
+        raise PdaError('没有找到投屏工具 scrcpy，请安装最新版调度系统（Mac 从源码运行可执行 brew install scrcpy）。')
+    adb = find_adb()
+    if not adb:
+        raise PdaError('还没有安装 adb，请先在 PDA 页面点「下载 adb」。')
+    device = pick_device(serial)
+
+    env = dict(os.environ)
+    # 用同一个 adb，避免两个不同版本的 adb 互相把对方的服务关掉，导致 PDA 断开。
+    env['ADB'] = adb
+    scrcpy_dir = os.path.dirname(scrcpy)
+    server = os.path.join(scrcpy_dir, 'scrcpy-server')
+    if os.path.isfile(server):
+        env['SCRCPY_SERVER_PATH'] = server
+    if os.path.isfile(os.path.join(scrcpy_dir, 'scrcpy.png')):
+        env['SCRCPY_ICON_DIR'] = scrcpy_dir
+
+    args = [scrcpy, '-s', device['serial'],
+            '--window-title', f"PDA - {device['model']}",
+            '--push-target', REMOTE_DIR + '/']
+    kwargs = {}
+    if sys.platform == 'win32':
+        kwargs['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    else:
+        kwargs['start_new_session'] = True
+    log_path = scrcpy_log_path()
+    try:
+        with open(log_path, 'w', encoding='utf-8') as log:
+            process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log,
+                                       stderr=subprocess.STDOUT, env=env, cwd=scrcpy_dir, **kwargs)
+    except OSError as exc:
+        raise PdaError(f'无法打开 PDA 屏幕：{exc}') from exc
+
+    # 正常情况下窗口会一直开着；几秒内就退出说明出错了，把原因显示出来。
+    try:
+        code = process.wait(timeout=SCRCPY_STARTUP_SECONDS)
+    except subprocess.TimeoutExpired:
+        return device
+    if code != 0:
+        with open(log_path, encoding='utf-8', errors='replace') as log:
+            lines = [line.strip() for line in log if line.strip()]
+        errors = [line for line in lines if 'ERROR' in line] or lines
+        raise PdaError('PDA 屏幕打开失败：' + (errors[-1] if errors else f'退出码 {code}'))
+    return device

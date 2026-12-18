@@ -8,6 +8,7 @@ a = Analysis(
     binaries=[],
     datas=[('templates', 'templates'), ('static', 'static'), ('data', 'data')]
           + ([('platform-tools', 'platform-tools')] if os.path.isdir('platform-tools') else []),   # 自带 adb
+          + ([('scrcpy', 'scrcpy')] if os.path.isdir('scrcpy') else []),   # 自带 scrcpy（在电脑上操作 PDA）
     hiddenimports=['openpyxl', 'certifi'],
     hookspath=[],
     hooksconfig={},

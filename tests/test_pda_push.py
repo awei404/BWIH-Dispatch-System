@@ -122,6 +122,46 @@ class PdaPushTest(unittest.TestCase):
         self.assertIsNone(bol['pushed_at'])
         self.assertIn('没有检测到 PDA', bol['last_error'])
 
+    def write_fake_scrcpy(self, body):
+        scrcpy_dir = os.path.join(self.temp_dir.name, 'scrcpy')
+        os.makedirs(scrcpy_dir, exist_ok=True)
+        path = os.path.join(scrcpy_dir, 'scrcpy')
+        with open(path, 'w') as handle:
+            handle.write('#!/bin/sh\n' + body)
+        os.chmod(path, 0o755)
+        with open(os.path.join(scrcpy_dir, 'scrcpy-server'), 'w') as handle:
+            handle.write('server')
+        self.addCleanup(os.remove, path)
+        return scrcpy_dir
+
+    def test_opens_pda_screen_with_same_adb(self):
+        scrcpy_dir = self.write_fake_scrcpy(
+            'echo "$@" > "$(dirname "$0")/args.log"\n'
+            'echo "$ADB|$SCRCPY_SERVER_PATH" > "$(dirname "$0")/env.log"\n'
+            'sleep 5\n')
+        self.pda.SCRCPY_STARTUP_SECONDS = 0.5
+        page = self.client.get('/pda').get_data(as_text=True)
+        self.assertIn('在电脑上操作 PDA', page)
+
+        response = self.client.post('/pda/screen', data={'date': '2026-12-17', 'serial': 'PDA123'})
+        self.assertIn('msg=', response.headers['Location'])
+        with open(os.path.join(scrcpy_dir, 'args.log')) as handle:
+            args = handle.read().split()
+        self.assertEqual(args[:2], ['-s', 'PDA123'])
+        self.assertIn('/sdcard/Pictures/BOL/', args)
+        with open(os.path.join(scrcpy_dir, 'env.log')) as handle:
+            adb, server = handle.read().strip().split('|')
+        self.assertEqual(adb, os.path.join(self.adb_dir, 'adb'))
+        self.assertEqual(server, os.path.join(scrcpy_dir, 'scrcpy-server'))
+
+    def test_pda_screen_reports_startup_error(self):
+        self.write_fake_scrcpy('echo "ERROR: Device disconnected"\nexit 1\n')
+        self.pda.SCRCPY_STARTUP_SECONDS = 3
+        response = self.client.post('/pda/screen', data={'date': '2026-12-17'})
+        self.assertIn('err=', response.headers['Location'])
+        from urllib.parse import unquote_plus as unquote
+        self.assertIn('Device disconnected', unquote(response.headers['Location']))
+
     def test_rejects_unsupported_file(self):
         response = self.client.post('/pda/upload', data={
             'date': '2026-12-17',

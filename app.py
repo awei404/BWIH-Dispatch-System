@@ -1073,6 +1073,7 @@ def pda_page():
     return render_template(
         'pda.html',
         adb_path=adb_path,
+        scrcpy_path=pda.find_scrcpy(),
         devices=devices,
         device_error=device_error,
         checkins=db.get_checkins_by_date(selected_date),
@@ -1095,6 +1096,18 @@ def pda_install_adb():
     except pda.PdaError as exc:
         return pda_redirect(selected_date, err=str(exc))
     return pda_redirect(selected_date, msg='adb 已安装，现在可以连接 PDA。')
+
+
+@app.route('/pda/screen', methods=['POST'])
+def pda_screen():
+    selected_date = request.form.get('date', '')
+    serial = request.form.get('serial', '')
+    try:
+        device = pda.open_screen(serial)
+    except pda.PdaError as exc:
+        return pda_redirect(selected_date, serial=serial, err=str(exc))
+    return pda_redirect(selected_date, serial=serial,
+                        msg=f"已在电脑上打开 {device['model']} 的屏幕窗口，用鼠标点、键盘打字即可操作 PDA。")
 
 
 @app.route('/pda/upload', methods=['POST'])
