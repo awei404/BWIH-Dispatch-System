@@ -142,7 +142,11 @@ public class RecorderService extends AccessibilityService {
                     .put("desc", desc)
                     .put("hint", hint)
                     .put("bounds", bounds.toShortString());
-            if (node.isClickable()) item.put("click", true);
+            if (node.isClickable()) {
+                item.put("click", true);
+                // 九宫格这类入口本身没字，字在子元素上：把里面的文字当成按钮名
+                if (text == null && desc == null) item.put("label", firstText(node, 0));
+            }
             if (node.isEditable()) item.put("edit", true);
             if (node.isCheckable()) item.put("checked", node.isChecked());
             if (node.isScrollable()) item.put("scroll", true);
