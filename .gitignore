@@ -38,3 +38,4 @@ platform-tools/
 scrcpy/
 pda_recorder_app/build/
 pda_recorder_app/.signing/
+!pda_recorder_app/dist/
