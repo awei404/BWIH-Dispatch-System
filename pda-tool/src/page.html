@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOL 推送到 PDA</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f5f9; color: #0f172a;
+       font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 760px; margin: 40px auto; padding: 0 20px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.sub { color: #64748b; margin: 0 0 24px; line-height: 1.6; }
+.card { background: #fff; border-radius: 14px; padding: 22px; margin-bottom: 18px;
+        box-shadow: 0 1px 2px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h2 { font-size: 17px; margin: 0; }
+button { font: inherit; border: 0; border-radius: 9px; padding: 10px 18px; cursor: pointer;
+         background: #2563eb; color: #fff; font-weight: 600; }
+button:disabled { background: #cbd5e1; cursor: not-allowed; }
+button.secondary { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+.status { margin-top: 12px; font-size: 15px; line-height: 1.5; }
+.status.ok { color: #15803d; font-weight: 600; }
+.status.bad { color: #b91c1c; }
+.status.wait { color: #b45309; }
+#drop { display: block; margin-top: 14px; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px;
+        text-align: center; color: #64748b; background: #f8fafc; cursor: pointer; }
+#drop.over { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+#list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+.item { position: relative; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; font-size: 12px; }
+.item img, .item .tag { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; display: block; }
+.item .tag { background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #475569; }
+.item span { display: block; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item button { position: absolute; top: 4px; right: 4px; padding: 0 8px; background: rgba(15,23,42,.7); border-radius: 6px; }
+.big { width: 100%; padding: 16px; font-size: 18px; margin-top: 4px; }
+.log { margin-top: 12px; min-height: 22px; line-height: 1.5; }
+.log.ok { color: #15803d; font-weight: 600; }
+.log.bad { color: #b91c1c; }
+.log.wait { color: #b45309; }
+.help { color: #475569; font-size: 14px; line-height: 1.7; }
+.help ol { margin: 8px 0 0; padding-left: 20px; }
+#count { color: #64748b; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>BOL 推送到 PDA</h1>
+    <p class="sub">PDA 用数据线连上电脑，选好 BOL 照片，一键放进 PDA 的 <b>Pictures/BOL</b> 文件夹。<br>
+        每次推送前会先清空 PDA 上这个文件夹里的旧照片，PDA 上只留这次的 BOL，不会选错。</p>
+
+    <section class="card">
+        <div class="row">
+            <h2>① 连接 PDA</h2>
+            <button id="connect" class="secondary">连接 PDA</button>
+        </div>
+        <div id="status" class="status"></div>
+    </section>
+
+    <section class="card">
+        <div class="row">
+            <h2>② 选择 BOL 照片</h2>
+            <span id="count"></span>
+        </div>
+        <label id="drop">
+            <input id="files" type="file" multiple hidden accept=".jpg,.jpeg,.png,.webp,.heic,.pdf,image/*,application/pdf">
+            把 BOL 照片拖到这里，或点击选择（可多选，JPG / PNG / PDF）
+        </label>
+        <div id="list"></div>
+    </section>
+
+    <section class="card">
+        <button id="push" class="big" disabled>③ 推送到 PDA</button>
+        <div id="log" class="log"></div>
+    </section>
+
+    <section class="card help">
+        <b>第一次使用</b>
+        <ol>
+            <li>用 <b>Chrome</b> 或 <b>Edge</b> 打开本页面（Safari 不支持）。</li>
+            <li>PDA：设置 → 开发者选项 → 打开「USB 调试」，用能传数据的数据线连接电脑。</li>
+            <li>点「连接 PDA」，在浏览器弹窗里选中 PDA；PDA 弹出「允许 USB 调试吗？」时勾选「始终允许」并点「允许」。</li>
+            <li>如果提示 PDA 被占用：关掉电脑上其他用 adb 的程序，重新插拔数据线。</li>
+            <li>Windows 上弹窗里找不到 PDA：需要安装 PDA 厂家的 USB 驱动。</li>
+        </ol>
+    </section>
+</main>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
