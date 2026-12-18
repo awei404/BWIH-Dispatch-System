@@ -33,4 +33,3 @@ release/
 # Local source/intermediate files used to generate the application icon
 packaging/assets/*.png
 packaging/assets/*.iconset/
-bol/

@@ -9,7 +9,6 @@ import pandas as pd
 
 import config
 import database as db
-import pda
 
 app = Flask(
     __name__,
@@ -20,11 +19,9 @@ app.secret_key = config.SECRET_KEY
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.jinja_env.auto_reload = True
 app.config['UPLOAD_FOLDER'] = os.path.join(config.DATA_DIR, 'uploads')
-app.config['MAX_CONTENT_LENGTH'] = 200 * 1024 * 1024  # 200MB：兼容手机原图的驾照照片和一次多张 BOL
-app.config['BOL_FOLDER'] = os.path.join(config.DATA_DIR, 'bol')
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB：兼容手机原图的驾照照片
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-os.makedirs(app.config['BOL_FOLDER'], exist_ok=True)
 
 # 初始化新数据库，并为已有数据库补齐新增字段。
 db.init_db()
@@ -73,7 +70,7 @@ def handle_large_upload(error):
     return render_template(
         'error.html',
         title='照片文件过大',
-        message='一次上传的文件超过 200MB，无法上传。请分批或使用较小的照片后重试。',
+        message='照片超过 50MB，无法上传。请使用较小的照片后重试。',
         back_url=url_for('checkin'),
         back_label='返回 Check-in'
     ), 413
@@ -1006,189 +1003,6 @@ def data_view():
     }
 
     return render_template('data_view.html', carriers=carriers_data, stats=stats)
-
-
-# ========== BOL 照片推送到 PDA ==========
-
-BOL_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.heic', '.pdf'}
-
-
-def bol_remote_name(bol_id, operational_date, checkin, original_name):
-    """PDA 上的文件名：日期_MT编码_司机_编号，方便在相册里按任务找到。"""
-    ext = os.path.splitext(original_name)[1].lower() or '.jpg'
-    parts = [operational_date.replace('-', '')]
-    if checkin:
-        parts += [checkin.get('dms_task_id') or '', checkin.get('driver_name') or '']
-    else:
-        parts.append(os.path.splitext(original_name)[0])
-    parts.append(str(bol_id))
-    base = secure_filename('_'.join(p for p in parts if p)) or f'BOL_{bol_id}'
-    if not base.upper().startswith('BOL'):
-        base = 'BOL_' + base
-    return base + ext
-
-
-def push_bols(bols, serial=''):
-    """先清空 PDA 上的 BOL 文件夹，再推送这一批；返回 (成功张数, 错误文字)。
-
-    PDA 上始终只有本次推送的 BOL，选图时不会选到别的任务。
-    """
-    try:
-        pda.clear_remote_dir(serial)
-    except pda.PdaError as exc:
-        for bol in bols:
-            db.mark_bol_push_failed(bol['id'], str(exc))
-        return 0, str(exc)
-    for index, bol in enumerate(bols):
-        local_path = os.path.join(app.config['BOL_FOLDER'], bol['stored_name'])
-        try:
-            device, _ = pda.push_file(local_path, bol['remote_name'], serial)
-        except pda.PdaError as exc:
-            db.mark_bol_push_failed(bol['id'], str(exc))
-            return index, str(exc)
-        db.mark_bol_pushed(bol['id'], device['model'])
-    return len(bols), ''
-
-
-def pda_redirect(selected_date, **params):
-    return redirect(url_for('pda_page', date=selected_date, **params))
-
-
-@app.route('/pda')
-def pda_page():
-    operational_date = db.get_operational_date()
-    try:
-        selected_date = datetime.fromisoformat(request.args.get('date', '')).date()
-    except ValueError:
-        selected_date = operational_date
-
-    adb_path = pda.find_adb()
-    devices, device_error = [], ''
-    if adb_path:
-        try:
-            devices = pda.list_devices()
-        except pda.PdaError as exc:
-            device_error = str(exc)
-
-    return render_template(
-        'pda.html',
-        adb_path=adb_path,
-        devices=devices,
-        device_error=device_error,
-        checkins=db.get_checkins_by_date(selected_date),
-        bol_files=db.get_bol_files_by_date(selected_date.isoformat()),
-        selected_date=selected_date,
-        today=operational_date,
-        selected_checkin=request.args.get('checkin', type=int),
-        selected_serial=request.args.get('serial', ''),
-        message=request.args.get('msg', ''),
-        error=request.args.get('err', ''),
-        remote_dir=pda.REMOTE_DIR,
-    )
-
-
-@app.route('/pda/install-adb', methods=['POST'])
-def pda_install_adb():
-    selected_date = request.form.get('date', '')
-    try:
-        pda.install_adb()
-    except pda.PdaError as exc:
-        return pda_redirect(selected_date, err=str(exc))
-    return pda_redirect(selected_date, msg='adb 已安装，现在可以连接 PDA。')
-
-
-@app.route('/pda/upload', methods=['POST'])
-def pda_upload():
-    selected_date = request.form.get('date') or db.get_operational_date().isoformat()
-    serial = request.form.get('serial', '')
-    checkin_id = request.form.get('checkin_id', type=int)
-    checkin = db.get_checkin(checkin_id) if checkin_id else None
-    if checkin:
-        selected_date = checkin['date']
-
-    saved, skipped = [], []
-    for file in request.files.getlist('bol_files'):
-        if not file or not file.filename:
-            continue
-        ext = os.path.splitext(file.filename)[1].lower()
-        if ext not in BOL_EXTENSIONS:
-            skipped.append(file.filename)
-            continue
-        stamp = datetime.now().strftime('%Y%m%d%H%M%S%f')
-        stored_name = f'bol_{stamp}{ext}'
-        file.save(os.path.join(app.config['BOL_FOLDER'], stored_name))
-        bol_id = db.create_bol_file(selected_date, file.filename, stored_name, '',
-                                    checkin['id'] if checkin else None)
-        remote_name = bol_remote_name(bol_id, selected_date, checkin, file.filename)
-        with db.get_db() as conn:
-            conn.execute('UPDATE bol_files SET remote_name = ? WHERE id = ?', (remote_name, bol_id))
-        saved.append(db.get_bol_file(bol_id))
-
-    if not saved:
-        err = '请选择 BOL 照片（JPG / PNG / PDF）。'
-        if skipped:
-            err = '不支持的文件类型：' + '、'.join(skipped)
-        return pda_redirect(selected_date, serial=serial, err=err)
-
-    if request.form.get('push_now'):
-        _, error = push_bols(saved, serial)
-        if error:
-            return pda_redirect(selected_date, serial=serial,
-                                err=f'已保存 {len(saved)} 张 BOL，但推送失败：{error}')
-    msg = f'已保存 {len(saved)} 张 BOL'
-    if request.form.get('push_now'):
-        msg += f'，PDA 上的旧 BOL 已清空，并已推送到 {pda.REMOTE_DIR}'
-    if skipped:
-        msg += '；跳过不支持的文件：' + '、'.join(skipped)
-    return pda_redirect(selected_date, serial=serial, msg=msg)
-
-
-@app.route('/pda/push/<int:bol_id>', methods=['POST'])
-def pda_push_one(bol_id):
-    selected_date = request.form.get('date', '')
-    serial = request.form.get('serial', '')
-    bol = db.get_bol_file(bol_id)
-    if not bol:
-        return pda_redirect(selected_date, serial=serial, err='BOL 记录不存在。')
-    _, error = push_bols([bol], serial)
-    if error:
-        return pda_redirect(selected_date, serial=serial, err=error)
-    return pda_redirect(selected_date, serial=serial,
-                        msg=f"PDA 上的旧 BOL 已清空，已推送 {bol['remote_name']}")
-
-
-@app.route('/pda/push-pending', methods=['POST'])
-def pda_push_pending():
-    selected_date = request.form.get('date') or db.get_operational_date().isoformat()
-    serial = request.form.get('serial', '')
-    pending = [b for b in db.get_bol_files_by_date(selected_date) if not b['pushed_at']]
-    if not pending:
-        return pda_redirect(selected_date, serial=serial, msg='这一天的 BOL 都已推送过。')
-    pushed, error = push_bols(pending, serial)
-    if error:
-        return pda_redirect(selected_date, serial=serial,
-                            err=f'已推送 {pushed} 张，其余失败：{error}')
-    return pda_redirect(selected_date, serial=serial, msg=f'已推送 {len(pending)} 张 BOL 到 PDA。')
-
-
-@app.route('/pda/delete/<int:bol_id>', methods=['POST'])
-def pda_delete(bol_id):
-    selected_date = request.form.get('date', '')
-    bol = db.get_bol_file(bol_id)
-    if bol:
-        db.delete_bol_file(bol_id)
-        try:
-            os.remove(os.path.join(app.config['BOL_FOLDER'], bol['stored_name']))
-        except OSError:
-            pass
-    return pda_redirect(selected_date, serial=request.form.get('serial', ''),
-                        msg='已删除电脑上的这张 BOL（PDA 上已推送的文件不受影响）。')
-
-
-@app.route('/bol/<filename>')
-def bol_file(filename):
-    from flask import send_from_directory
-    return send_from_directory(app.config['BOL_FOLDER'], filename)
 
 
 # ========== 静态文件：上传的图片 ==========

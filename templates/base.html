@@ -26,8 +26,6 @@
                    {% if request.path.startswith('/upload') %}aria-current="page"{% endif %}>任务匹配</a>
                 <a href="/data" class="app-nav-link {% if request.path == '/data' %}is-active{% endif %}"
                    {% if request.path == '/data' %}aria-current="page"{% endif %}>数据总览</a>
-                <a href="/pda" class="app-nav-link {% if request.path.startswith('/pda') %}is-active{% endif %}"
-                   {% if request.path.startswith('/pda') %}aria-current="page"{% endif %}>BOL→PDA</a>
                 <a href="/drivers" class="app-nav-link {% if request.path.startswith('/driver') %}is-active{% endif %}"
                    {% if request.path.startswith('/driver') %}aria-current="page"{% endif %}>司机档案</a>
             </div>
