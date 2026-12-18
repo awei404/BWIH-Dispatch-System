@@ -36,3 +36,5 @@ packaging/assets/*.iconset/
 bol/
 platform-tools/
 scrcpy/
+pda_recorder_app/build/
+pda_recorder_app/.signing/

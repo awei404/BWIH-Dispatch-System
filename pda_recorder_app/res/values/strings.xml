@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BWIH 记录器</string>
+    <string name="service_description">只记录 GOFO 的页面结构（按钮、输入框、提示文字）和点了哪个按钮，用来把 GOFO 的操作做到调度系统里。不记密码，不截图，不联网，记录只存在这台 PDA 上。</string>
+</resources>
