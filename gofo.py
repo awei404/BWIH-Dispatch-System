@@ -187,14 +187,13 @@ def run_step(serial, step, inputs, bol_image=None, confirmed=False):
     act = step.get('action')
     try:
         if act == 'launch_home':
+            # 流程开始，给个干净的主菜单起点：冷启动最可靠
+            # （GOFO 用 LAUNCHER 唤起会停在上次的页面，且子页返回会弹"确认退出"）。
+            _adb(['shell', 'am', 'force-stop', GOFO], serial=serial)
+            time.sleep(1.5)
             launch(serial)
-            time.sleep(1)
-            for _ in range(3):
-                if 'MainActivity' in current_activity(serial):
-                    break
-                back(serial)
-                time.sleep(0.4)
-            launch(serial)
+            if not wait_activity(serial, 'MainActivity', timeout=15):
+                return {'error': '打不开 GOFO 主菜单（可能卡在启动页/登录页）'}
             return {'done': True}
 
         if act == 'input':
