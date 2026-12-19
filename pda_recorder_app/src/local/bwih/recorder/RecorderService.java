@@ -17,10 +17,14 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * 只记录 GOFO 的页面结构和点击，用来把 GOFO 的操作映射到电脑上的调度系统。
@@ -43,16 +47,91 @@ public class RecorderService extends AccessibilityService {
     private String lastSignature = "";
     private final Runnable snapshot = this::takeSnapshot;
 
+    // 无线回传：把每条记录通过 Wi-Fi 发到 config.txt 里的地址（空则只写本地）。队列最多存 500 条，发不出去就丢旧的，不占内存、不卡 GOFO。
+    static volatile String endpoint = "";
+    private final LinkedBlockingQueue<String> outbox = new LinkedBlockingQueue<>(500);
+    private volatile boolean sending = false;
+
     @Override
     protected void onServiceConnected() {
         running = true;
+        loadEndpoint();
+        startSender();
         showNotification();
-        log(new JSONObjectBuilder().put("type", "service_started").build());
+        log(new JSONObjectBuilder().put("type", "service_started").put("endpoint", endpoint).build());
+    }
+
+    private void loadEndpoint() {
+        endpoint = "";
+        File cfg = new File(getExternalFilesDir(null), "config.txt");
+        if (!cfg.isFile()) {
+            return;
+        }
+        try {
+            byte[] buf = new byte[512];
+            try (java.io.FileInputStream in = new java.io.FileInputStream(cfg)) {
+                int n = in.read(buf);
+                if (n > 0) {
+                    String s = new String(buf, 0, n, StandardCharsets.UTF_8).trim();
+                    if (s.startsWith("http://") || s.startsWith("https://")) endpoint = s;
+                }
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void startSender() {
+        if (sending) {
+            return;
+        }
+        sending = true;
+        Thread t = new Thread(() -> {
+            while (sending) {
+                String line;
+                try {
+                    line = outbox.take();
+                } catch (InterruptedException e) {
+                    return;
+                }
+                String url = endpoint;
+                if (url == null || url.isEmpty()) {
+                    continue;
+                }
+                for (int attempt = 0; attempt < 3; attempt++) {
+                    if (post(url, line)) break;
+                    try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
+                }
+            }
+        }, "recorder-sender");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private boolean post(String url, String body) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            try (OutputStream os = c.getOutputStream()) {
+                os.write(body.getBytes(StandardCharsets.UTF_8));
+            }
+            int code = c.getResponseCode();
+            return code >= 200 && code < 300;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         running = false;
+        sending = false;
         handler.removeCallbacks(snapshot);
         getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
         log(new JSONObjectBuilder().put("type", "service_stopped").build());
@@ -266,11 +345,18 @@ public class RecorderService extends AccessibilityService {
             entry.put("time", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(now));
         } catch (JSONException ignored) {
         }
+        String line = entry.toString();
         File file = new File(recordsDir(this), new SimpleDateFormat("yyyyMMdd", Locale.US).format(now) + ".jsonl");
         try (FileOutputStream out = new FileOutputStream(file, true)) {
-            out.write((entry.toString() + "\n").getBytes(StandardCharsets.UTF_8));
+            out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (IOException ignored) {
             // 写不进去也不能影响 GOFO 的使用
+        }
+        if (endpoint != null && !endpoint.isEmpty()) {
+            if (!outbox.offer(line)) {      // 队列满了（网络一直不通）：丢最旧的一条，保留新的
+                outbox.poll();
+                outbox.offer(line);
+            }
         }
     }
 
@@ -278,10 +364,11 @@ public class RecorderService extends AccessibilityService {
         NotificationManager manager = getSystemService(NotificationManager.class);
         NotificationChannel channel = new NotificationChannel("recording", "记录状态", NotificationManager.IMPORTANCE_LOW);
         manager.createNotificationChannel(channel);
+        boolean wifi = endpoint != null && !endpoint.isEmpty();
         Notification notification = new Notification.Builder(this, "recording")
                 .setSmallIcon(android.R.drawable.ic_menu_edit)
                 .setContentTitle("BWIH 记录器正在记录 GOFO 操作")
-                .setContentText("不记密码、不截图、不联网，只存在这台 PDA 上")
+                .setContentText(wifi ? "不记密码、不截图；记录存本机并回传到调度系统" : "不记密码、不截图，只存在这台 PDA 上")
                 .setOngoing(true)
                 .build();
         manager.notify(NOTIFICATION_ID, notification);
