@@ -11,6 +11,9 @@ import config
 import database as db
 import pda
 import pda_recorder
+import gofo
+import flows
+import gofo_session
 
 app = Flask(
     __name__,
@@ -1260,6 +1263,108 @@ def pda_delete(bol_id):
 def bol_file(filename):
     from flask import send_from_directory
     return send_from_directory(app.config['BOL_FOLDER'], filename)
+
+
+# ========== GOFO 操作：电脑端驱动 PDA 走到车/发车流程 ==========
+
+def _gofo_tasks(operational_date):
+    with db.get_db() as conn:
+        rows = conn.execute(
+            '''SELECT task_id, task_name, route_name, destination, truck, trailer,
+                      vehicle_type, transport_status, scheduled_arrival, scheduled_departure,
+                      matched_checkin_id
+               FROM dms_tasks WHERE operational_date = ?
+               ORDER BY scheduled_arrival, task_id''',
+            (operational_date,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _bol_path(bol_id):
+    bol = db.get_bol_file(bol_id) if bol_id else None
+    if bol:
+        return os.path.join(app.config['BOL_FOLDER'], bol['stored_name'])
+    return None
+
+
+@app.route('/gofo')
+def gofo_page():
+    operational_date = db.get_operational_date()
+    try:
+        selected_date = datetime.fromisoformat(request.args.get('date', '')).date()
+    except ValueError:
+        selected_date = operational_date
+
+    devices, device_error = [], ''
+    if pda.find_adb():
+        try:
+            devices = gofo.find_gofo_devices()
+        except Exception as exc:  # noqa
+            device_error = str(exc)
+
+    return render_template(
+        'gofo.html',
+        selected_date=selected_date,
+        today=operational_date,
+        tasks=_gofo_tasks(selected_date.isoformat()),
+        bol_files=db.get_bol_files_by_date(selected_date.isoformat()),
+        devices=devices,
+        device_error=device_error,
+        flows=[{'key': k, 'title': v['title']} for k, v in flows.FLOWS.items()],
+        adb_path=pda.find_adb(),
+        scrcpy_path=pda.find_scrcpy(),
+    )
+
+
+@app.route('/gofo/start', methods=['POST'])
+def gofo_start():
+    data = request.get_json(silent=True) or request.form
+    serial = (data.get('serial') or '').strip()
+    flow_name = (data.get('flow') or '').strip()
+    task_id = (data.get('task_id') or '').strip()
+    bol_id = data.get('bol_id')
+    if not serial:
+        return jsonify({'status': 'error', 'error': '请先选择要操作的 PDA。'}), 400
+    if flow_name not in flows.FLOWS:
+        return jsonify({'status': 'error', 'error': '请选择到车或发车。'}), 400
+
+    task = None
+    if task_id:
+        with db.get_db() as conn:
+            row = conn.execute('SELECT * FROM dms_tasks WHERE task_id = ?', (task_id,)).fetchone()
+        task = dict(row) if row else None
+
+    try:
+        bol_id = int(bol_id) if bol_id else None
+    except (TypeError, ValueError):
+        bol_id = None
+    try:
+        run = gofo_session.start(serial, flow_name, task, _bol_path(bol_id))
+    except ValueError as exc:
+        return jsonify({'status': 'error', 'error': str(exc)}), 400
+    return jsonify(gofo_session.advance(run.id))
+
+
+@app.route('/gofo/advance', methods=['POST'])
+def gofo_advance():
+    data = request.get_json(silent=True) or request.form
+    run_id = (data.get('run_id') or '').strip()
+    seal = data.get('seal')
+    if seal is not None:
+        seal = str(seal).strip()
+    confirm = bool(data.get('confirm'))
+    if not gofo_session.get(run_id):
+        return jsonify({'status': 'error', 'error': '操作已过期，请重新开始。'}), 404
+    return jsonify(gofo_session.advance(run_id, seal=seal or None, confirm=confirm))
+
+
+@app.route('/gofo/screen', methods=['POST'])
+def gofo_screen():
+    serial = (request.form.get('serial') or '').strip()
+    try:
+        device = pda.open_screen(serial)
+    except pda.PdaError as exc:
+        return redirect(url_for('gofo_page', err=str(exc)))
+    return redirect(url_for('gofo_page', msg=f"已打开 {device['model']} 屏幕窗口"))
 
 
 # ========== 静态文件：上传的图片 ==========

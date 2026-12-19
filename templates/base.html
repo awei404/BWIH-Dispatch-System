@@ -28,6 +28,8 @@
                    {% if request.path == '/data' %}aria-current="page"{% endif %}>数据总览</a>
                 <a href="/pda" class="app-nav-link {% if request.path.startswith('/pda') %}is-active{% endif %}"
                    {% if request.path.startswith('/pda') %}aria-current="page"{% endif %}>BOL→PDA</a>
+                <a href="/gofo" class="app-nav-link {% if request.path.startswith('/gofo') %}is-active{% endif %}"
+                   {% if request.path.startswith('/gofo') %}aria-current="page"{% endif %}>GOFO 操作</a>
                 <a href="/drivers" class="app-nav-link {% if request.path.startswith('/driver') %}is-active{% endif %}"
                    {% if request.path.startswith('/driver') %}aria-current="page"{% endif %}>司机档案</a>
             </div>

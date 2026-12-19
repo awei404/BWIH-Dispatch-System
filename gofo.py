@@ -198,13 +198,17 @@ def run_step(serial, step, inputs, bol_image=None, confirmed=False):
 
         if act == 'input':
             val = inputs.get(step.get('value'))
-            if not val:
-                # 没有预置值（如封签号）→ 需要现场录入
+            if val:
+                tap_by(serial, id=step.get('field', 'etInput'))
+                input_text(serial, str(val))
+                return {'done': True}
+            if step.get('manual'):
+                # 现场手输（封签号）→ 停下等操作员录入
                 return {'pause': PAUSE_SEAL, 'step': step, 'field': step.get('field', 'etInput'),
                         'prompt': step.get('title', '请录入')}
-            tap_by(serial, id=step.get('field', 'etInput'))
-            input_text(serial, str(val))
-            return {'done': True}
+            if step.get('optional'):
+                return {'done': True}  # 可选项没填就跳过
+            return {'error': '缺少必要输入：%s（请先选对应任务）' % step.get('value')}
 
         if act in ('tap', 'confirm'):
             if step.get('commit') and not confirmed:

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}GOFO 操作 - BWIH{% endblock %}
+
+{% block content %}
+<section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+    <header class="bg-gradient-to-r from-indigo-700 to-indigo-500 px-6 py-7 text-white md:px-8">
+        <p class="mb-2 text-xs font-semibold tracking-[0.18em] text-indigo-100">电脑端驱动 PDA</p>
+        <h1 class="text-2xl font-bold md:text-3xl">GOFO 操作</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-indigo-100">
+            在电脑上选任务、选到车/发车，由电脑按 GOFO 控件驱动 PDA 一步步执行。
+            车次、车型、BOL 从调度系统自动带入；只在<strong>现场封签录入</strong>和每个
+            <strong>TMS 提交点</strong>停下等你确认。用的是 GOFO 官方 App，不改协议。
+        </p>
+    </header>
+
+    <div class="p-6 md:p-8 space-y-7">
+        {% if request.args.get('msg') %}
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ request.args.get('msg') }}</div>
+        {% endif %}
+        {% if request.args.get('err') or device_error %}
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ request.args.get('err') or device_error }}</div>
+        {% endif %}
+        {% if not adb_path %}
+        <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+            还没装 adb。请先到 <a href="/pda" class="font-semibold underline">BOL→PDA</a> 页面安装并连接 PDA。
+        </div>
+        {% endif %}
+
+        <!-- 配置区 -->
+        <div id="setup" class="grid gap-6 md:grid-cols-2">
+            <!-- 设备 -->
+            <div class="rounded-xl border border-slate-200 p-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-semibold text-slate-900">① 选择 PDA</h2>
+                    <a href="{{ url_for('gofo_page', date=selected_date) }}" class="text-sm text-indigo-600 hover:underline">刷新</a>
+                </div>
+                {% if devices %}
+                <div class="mt-3 space-y-2">
+                    {% for d in devices %}
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="radio" name="serial" value="{{ d.serial }}" {% if loop.first %}checked{% endif %}>
+                        <span class="font-medium">{{ d.model }}</span>
+                        <span class="text-slate-400">{{ d.serial }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <form method="post" action="{{ url_for('gofo_screen') }}" class="mt-3" onsubmit="document.querySelector('[name=screenSerial]').value=(document.querySelector('input[name=serial]:checked')||{}).value||''">
+                    <input type="hidden" name="screenSerial" value="">
+                    <input type="hidden" name="serial" value="">
+                    <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" type="submit"
+                        onclick="this.form.serial.value=(document.querySelector('input[name=serial]:checked')||{}).value||''">打开 PDA 投屏（边看边做）</button>
+                </form>
+                {% else %}
+                <p class="mt-3 text-sm text-slate-500">没找到装了 GOFO 的 PDA。插上数据线或连好无线后点刷新。</p>
+                {% endif %}
+            </div>
+
+            <!-- 流程 -->
+            <div class="rounded-xl border border-slate-200 p-5">
+                <h2 class="font-semibold text-slate-900">② 选择操作</h2>
+                <div class="mt-3 flex gap-4">
+                    {% for f in flows %}
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="radio" name="flow" value="{{ f.key }}" {% if loop.first %}checked{% endif %}>
+                        <span class="font-medium">{{ f.title }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <h2 class="mt-5 font-semibold text-slate-900">③ 选择任务（{{ selected_date }}）</h2>
+                <form method="get" class="mt-2">
+                    <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()"
+                           class="rounded-lg border border-slate-300 px-2 py-1 text-sm">
+                </form>
+                <select id="taskSel" class="mt-2 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                    <option value="">（不绑定任务，手动）</option>
+                    {% for t in tasks %}
+                    <option value="{{ t.task_id }}">
+                        {{ t.route_name or t.destination or t.task_name or t.task_id }}
+                        · {{ t.truck or '无车牌' }}{% if t.vehicle_type %}/{{ t.vehicle_type }}{% endif %}
+                        {% if t.transport_status %} · {{ t.transport_status }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                <h2 class="mt-5 font-semibold text-slate-900">④ BOL（可选，照片步会推进相册）</h2>
+                <select id="bolSel" class="mt-2 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                    <option value="">（照片步手动从相册选）</option>
+                    {% for b in bol_files %}
+                    <option value="{{ b.id }}">{{ b.original_name or b.stored_name }}</option>
+                    {% endfor %}
+                </select>
+                <button id="startBtn" class="mt-5 w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white hover:bg-indigo-700">
+                    开始
+                </button>
+            </div>
+        </div>
+
+        <!-- 运行面板 -->
+        <div id="runPanel" class="hidden rounded-xl border-2 border-indigo-200 p-5">
+            <div class="flex items-center justify-between">
+                <h2 class="font-semibold text-slate-900"><span id="runFlow"></span>进行中</h2>
+                <span id="runProgress" class="text-sm text-slate-500"></span>
+            </div>
+            <div id="runStatus" class="mt-4"></div>
+            <div id="runLog" class="mt-4 max-h-56 overflow-y-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-600 font-mono"></div>
+            <button id="restartBtn" class="mt-4 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">重新开始</button>
+        </div>
+    </div>
+</section>
+
+<script>
+(function () {
+    var runId = null;
+    var panel = document.getElementById('runPanel');
+    var setup = document.getElementById('setup');
+
+    function post(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        }).then(function (r) { return r.json(); });
+    }
+
+    function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+
+    function render(s) {
+        if (!s) return;
+        if (s.error && !s.status) { alert(s.error); return; }
+        runId = s.run_id || runId;
+        panel.classList.remove('hidden');
+        document.getElementById('runFlow').textContent = (s.flow || '') + ' ';
+        document.getElementById('runProgress').textContent = '第 ' + (s.index || 0) + ' / ' + (s.total || 0) + ' 步';
+
+        var box = document.getElementById('runStatus');
+        var p = s.pause;
+        if (s.status === 'done') {
+            box.innerHTML = '<div class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-800 font-semibold">✓ 流程走完了。</div>';
+        } else if (s.status === 'error' || (p && p.kind === 'error')) {
+            box.innerHTML = '<div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">出错：' + esc(p ? p.prompt : s.error) +
+                '<div class="mt-2"><button id="retryBtn" class="rounded bg-red-600 px-3 py-1.5 text-white text-sm">重试这一步</button>' +
+                ' <span class="text-xs text-red-500">可先打开投屏在 PDA 上手动处理后再重试</span></div></div>';
+            document.getElementById('retryBtn').onclick = function () { adv({}); };
+        } else if (p && p.kind === 'seal') {
+            box.innerHTML = '<div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">' +
+                '<p class="font-semibold text-amber-900">现场录入：' + esc(p.title) + '</p>' +
+                '<p class="text-xs text-amber-700 mt-1">看实际贴在车上的封签，把真实封签号填进去。</p>' +
+                '<div class="mt-2 flex gap-2"><input id="sealInput" class="rounded border border-amber-300 px-2 py-1.5 text-sm flex-1" placeholder="封签号" autofocus>' +
+                '<button id="sealBtn" class="rounded bg-amber-600 px-4 py-1.5 text-white text-sm font-semibold">填入并继续</button></div></div>';
+            document.getElementById('sealBtn').onclick = function () {
+                var v = document.getElementById('sealInput').value.trim();
+                if (!v) { alert('请先填封签号'); return; }
+                adv({seal: v});
+            };
+        } else if (p && (p.kind === 'commit')) {
+            box.innerHTML = '<div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3">' +
+                '<p class="font-semibold text-rose-900">⚠ 提交点（会写入 TMS）：' + esc(p.title) + '</p>' +
+                '<p class="text-xs text-rose-700 mt-1">确认 PDA 上信息无误后再提交。</p>' +
+                '<button id="commitBtn" class="mt-2 rounded bg-rose-600 px-4 py-1.5 text-white text-sm font-semibold">确认提交</button></div>';
+            document.getElementById('commitBtn').onclick = function () { adv({confirm: true}); };
+        } else if (p && p.kind === 'scan') {
+            box.innerHTML = '<div class="rounded-lg bg-sky-50 border border-sky-200 px-4 py-3">' +
+                '<p class="font-semibold text-sky-900">现场扫描：' + esc(p.title) + '</p>' +
+                '<p class="text-xs text-sky-700 mt-1">用 PDA 扫描枪扫完箱号/袋号后点继续。</p>' +
+                '<button id="scanBtn" class="mt-2 rounded bg-sky-600 px-4 py-1.5 text-white text-sm font-semibold">扫描完毕，继续</button></div>';
+            document.getElementById('scanBtn').onclick = function () { adv({confirm: true}); };
+        } else if (p && p.kind === 'photo') {
+            box.innerHTML = '<div class="rounded-lg bg-slate-50 border border-slate-200 px-4 py-3">' +
+                '<p class="font-semibold text-slate-900">照片：' + esc(p.title) + '</p>' +
+                '<p class="text-xs text-slate-600 mt-1">已把 BOL 推进相册并打开相册。在 PDA 上选好照片后点继续。</p>' +
+                '<button id="photoBtn" class="mt-2 rounded bg-slate-700 px-4 py-1.5 text-white text-sm font-semibold">相册已选好，继续</button></div>';
+            document.getElementById('photoBtn').onclick = function () { adv({confirm: true}); };
+        } else {
+            box.innerHTML = '<div class="text-sm text-slate-500">处理中…</div>';
+        }
+
+        var log = document.getElementById('runLog');
+        log.innerHTML = (s.log || []).map(function (e) {
+            return '<div>' + (e.result === 'ok' ? '✓' : '•') + ' ' + esc(e.title) + (e.result === 'ok' ? '' : ' — ' + esc(e.result)) + '</div>';
+        }).join('');
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function adv(body) {
+        body.run_id = runId;
+        post('{{ url_for("gofo_advance") }}', body).then(render);
+    }
+
+    document.getElementById('startBtn').onclick = function () {
+        var serial = (document.querySelector('input[name=serial]:checked') || {}).value;
+        var flow = (document.querySelector('input[name=flow]:checked') || {}).value;
+        if (!serial) { alert('请先选 PDA'); return; }
+        var body = {
+            serial: serial, flow: flow,
+            task_id: document.getElementById('taskSel').value,
+            bol_id: document.getElementById('bolSel').value
+        };
+        setup.classList.add('opacity-50', 'pointer-events-none');
+        post('{{ url_for("gofo_start") }}', body).then(render);
+    };
+
+    document.getElementById('restartBtn').onclick = function () {
+        runId = null;
+        panel.classList.add('hidden');
+        setup.classList.remove('opacity-50', 'pointer-events-none');
+    };
+})();
+</script>
+{% endblock %}

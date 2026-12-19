@@ -33,7 +33,7 @@ ARRIVE = [
     dict(key='arrive_photo',title='拍/选到达照片',           screen='ArriveActivity',        action='photo', note='弹窗「选择相册图片 / 拍照」，可从相册选电子 BOL'),
     dict(key='arrive_submit',title='提交到达',               screen='ArriveActivity',        action='tap', by='id', target='tvSubmit', commit=True),
 
-    dict(key='seal_no',     title='输入封签号',               screen='UnblockActivity',       action='input', field='etInput', value='seal_no'),
+    dict(key='seal_no',     title='输入封签号',               screen='UnblockActivity',       action='input', field='etInput', value='seal_no', manual=True),
     dict(key='seal_add',    title='点「新增」加封签',         screen='UnblockActivity',       action='tap', by='text', target='新增'),
     dict(key='seal_good',   title='点「完好」',               screen='UnblockActivity',       action='tap', by='text', target='完好'),
     dict(key='seal_photo',  title='拍/选解封照片',           screen='UnblockActivity',       action='photo'),
@@ -56,7 +56,7 @@ DEPART = [
     dict(key='search_go',   title='点搜索',                   screen='DepartureActivity',         action='tap', by='id',   target='tvOK'),
     dict(key='dock',        title='点「靠台」',               screen='DepartureActivity',         action='tap', by='text', target='靠台'),
 
-    dict(key='bind_input',  title='输入绑定设备号',           screen='DepartureOriginActivity',   action='input', field='etInput', value='device_no', note='可选，视现场'),
+    dict(key='bind_input',  title='输入绑定设备号',           screen='DepartureOriginActivity',   action='input', field='etInput', value='device_no', optional=True, note='可选，视现场'),
     dict(key='bind',        title='点「绑定」',               screen='DepartureOriginActivity',   action='tap', by='text', target='绑定'),
     dict(key='model',       title='选车型',                   screen='DepartureOriginActivity',   action='tap', by='text', target='26FT', note='llModel，按实际车型'),
     dict(key='origin_photo',title='拍/选抵达始发地照片',      screen='DepartureOriginActivity',   action='photo'),
