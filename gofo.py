@@ -215,7 +215,14 @@ def run_step(serial, step, inputs, bol_image=None, confirmed=False):
                 return {'pause': PAUSE_COMMIT, 'step': step,
                         'prompt': step.get('title', '确认提交？')}
             by = step.get('by', 'text')
-            tap_by(serial, **{by: step['target']})
+            # target 可以写死，也可以取自任务数据（如车型 vehicle_type）
+            if step.get('value'):
+                target = inputs.get(step['value'])
+                if not target:
+                    return {'error': '缺少「%s」（请先选对应任务）' % step.get('title', step['value'])}
+            else:
+                target = step['target']
+            tap_by(serial, **{by: target})
             return {'done': True}
 
         if act == 'photo':

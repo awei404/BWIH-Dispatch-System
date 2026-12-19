@@ -58,7 +58,7 @@ DEPART = [
 
     dict(key='bind_input',  title='输入绑定设备号',           screen='DepartureOriginActivity',   action='input', field='etInput', value='device_no', optional=True, note='可选，视现场'),
     dict(key='bind',        title='点「绑定」',               screen='DepartureOriginActivity',   action='tap', by='text', target='绑定'),
-    dict(key='model',       title='选车型',                   screen='DepartureOriginActivity',   action='tap', by='text', target='26FT', note='llModel，按实际车型'),
+    dict(key='model',       title='选车型',                   screen='DepartureOriginActivity',   action='tap', by='text', value='vehicle_type', note='按任务车型点，如 26FT/53FT；取自 dms_tasks.vehicle_type'),
     dict(key='origin_photo',title='拍/选抵达始发地照片',      screen='DepartureOriginActivity',   action='photo'),
     dict(key='origin_submit',title='提交（抵达始发地）',      screen='DepartureOriginActivity',   action='tap', by='id', target='tvBracket', commit=True),
     dict(key='origin_ok',   title='确认继续',                 screen='DepartureOriginActivity',   action='confirm', by='text', target='确定', commit=True, note='弹窗「线路未绑定设备，是否继续」'),
