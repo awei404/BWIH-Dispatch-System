@@ -39,6 +39,7 @@ public class RecorderService extends AccessibilityService {
     static final long MAX_BYTES = 200L * 1024 * 1024;   // 记录最多占 200MB
     private static final long SNAPSHOT_DELAY_MS = 800;   // 画面停稳后再记
     private static final int NOTIFICATION_ID = 1;
+    private static final long BATCH_WAIT_MS = 15000;   // 攒批等待：15 秒内的操作合成一次 POST，避开 /login 每分钟 10 次的限流
 
     static volatile boolean running = false;
 
@@ -86,20 +87,33 @@ public class RecorderService extends AccessibilityService {
         }
         sending = true;
         Thread t = new Thread(() -> {
+            StringBuilder batch = new StringBuilder();
             while (sending) {
-                String line;
+                batch.setLength(0);
+                String first;
                 try {
-                    line = outbox.take();
+                    first = outbox.take();   // block until there is something to send
                 } catch (InterruptedException e) {
                     return;
+                }
+                batch.append(first);
+                // 攒一批再发：网站的 /login 每分钟只放行 10 次请求，所以不能一条一发。
+                // 多等一会儿收集同一波操作，最多 50 条或接近 24KB（nginx body 上限 32KB）。
+                try { Thread.sleep(BATCH_WAIT_MS); } catch (InterruptedException e) { return; }
+                String more;
+                int count = 1;
+                while (count < 50 && batch.length() < 24 * 1024 && (more = outbox.poll()) != null) {
+                    batch.append('\n').append(more);
+                    count++;
                 }
                 String url = endpoint;
                 if (url == null || url.isEmpty()) {
                     continue;
                 }
+                String body = batch.toString();
                 for (int attempt = 0; attempt < 3; attempt++) {
-                    if (post(url, line)) break;
-                    try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
+                    if (post(url, body)) break;
+                    try { Thread.sleep(3000); } catch (InterruptedException e) { return; }
                 }
             }
         }, "recorder-sender");
@@ -116,6 +130,9 @@ public class RecorderService extends AccessibilityService {
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            // 网站的 nginx 只放行 Origin 为本站的写请求（防跨站），所以带上它。
+            int slash = url.indexOf('/', url.indexOf("://") + 3);
+            c.setRequestProperty("Origin", slash > 0 ? url.substring(0, slash) : url);
             try (OutputStream os = c.getOutputStream()) {
                 os.write(body.getBytes(StandardCharsets.UTF_8));
             }
