@@ -1,0 +1,148 @@
+"""从电脑驱动 PDA 上的 GOFO 官方界面。
+
+设备无关设计：
+- 不写死序列号——按"装了 GOFO"动态发现设备；
+- 不写死坐标——每次读当前界面的控件树，按 resource-id / 文本定位，
+  点击坐标取自该设备自己的控件 bounds，换机型/分辨率都不会错位；
+- 用的是 GOFO 官方 App，电脑只负责读界面、点控件、填输入，不逆向协议。
+
+依赖同目录的 pda.py（复用其 adb 查找逻辑）。
+"""
+import subprocess
+import time
+import re
+import xml.etree.ElementTree as ET
+
+import pda
+
+GOFO = 'com.zongteng.gofo'
+
+
+class GofoError(Exception):
+    pass
+
+
+def _adb(args, serial=None, timeout=60):
+    cmd = [pda.find_adb()]
+    if serial:
+        cmd += ['-s', serial]
+    cmd += args
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    return p.returncode, p.stdout, p.stderr
+
+
+def find_gofo_devices():
+    """返回当前连着、且装了 GOFO 的设备列表 [{'serial','model'}]。"""
+    _, out, _ = _adb(['devices'])
+    serials = []
+    for line in out.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == 'device':
+            serials.append(parts[0])
+    res = []
+    for s in serials:
+        _, o, _ = _adb(['shell', 'pm', 'list', 'packages', GOFO], serial=s)
+        if GOFO in o:
+            _, m, _ = _adb(['shell', 'getprop', 'ro.product.model'], serial=s)
+            res.append({'serial': s, 'model': m.strip()})
+    return res
+
+
+def current_activity(serial):
+    """当前前台 Activity 的类名（短名）。"""
+    _, out, _ = _adb(['shell', 'dumpsys', 'activity', 'activities'], serial=serial)
+    m = re.search(r'topResumedActivity=\S+ \S+ ([\w.]+)/([\w.$]+)', out)
+    if not m:
+        m = re.search(r'mResumedActivity\S* \S+ \S+ ([\w.]+)/([\w.$]+)', out)
+    return m.group(2).split('.')[-1] if m else ''
+
+
+def _parse_bounds(b):
+    pts = re.findall(r'\[(\d+),(\d+)\]', b)
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in pts]
+    return x1, y1, x2, y2
+
+
+def dump(serial):
+    """读当前界面控件树，返回节点列表。"""
+    _adb(['shell', 'uiautomator', 'dump', '/sdcard/ui.xml'], serial=serial, timeout=30)
+    _, xml, _ = _adb(['shell', 'cat', '/sdcard/ui.xml'], serial=serial, timeout=30)
+    if '<?xml' in xml:
+        xml = xml[xml.find('<?xml'):]
+    nodes = []
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return nodes
+    for n in root.iter('node'):
+        b = n.get('bounds', '')
+        if not b:
+            continue
+        x1, y1, x2, y2 = _parse_bounds(b)
+        nodes.append({
+            'id': n.get('resource-id', ''),
+            'text': n.get('text', ''),
+            'desc': n.get('content-desc', ''),
+            'clickable': n.get('clickable') == 'true',
+            'bounds': (x1, y1, x2, y2),
+            'center': ((x1 + x2) // 2, (y1 + y2) // 2),
+        })
+    return nodes
+
+
+def find(nodes, id=None, text=None, desc=None, contains=False):
+    out = []
+    for n in nodes:
+        if id is not None and not (n['id'] == id or n['id'].endswith('/' + id)):
+            continue
+        if text is not None:
+            if contains:
+                if text not in n['text']:
+                    continue
+            elif n['text'] != text:
+                continue
+        if desc is not None and n['desc'] != desc:
+            continue
+        out.append(n)
+    return out
+
+
+def tap(serial, node):
+    x, y = node['center']
+    _adb(['shell', 'input', 'tap', str(x), str(y)], serial=serial)
+
+
+def tap_by(serial, id=None, text=None, desc=None, contains=False, timeout=8):
+    """等控件出现再点它（按 id/文本定位，坐标取自该设备的 bounds）。"""
+    end = time.time() + timeout
+    last = None
+    while time.time() < end:
+        hits = find(dump(serial), id=id, text=text, desc=desc, contains=contains)
+        if hits:
+            tap(serial, hits[0])
+            return hits[0]
+        last = (id, text, desc)
+        time.sleep(0.6)
+    raise GofoError('找不到控件 %r' % (last,))
+
+
+def input_text(serial, text):
+    """填入文本（ASCII/数字可靠；中文需另装输入法方案）。"""
+    _adb(['shell', 'input', 'text', text.replace(' ', '%s')], serial=serial)
+
+
+def launch(serial):
+    _adb(['shell', 'monkey', '-p', GOFO, '-c', 'android.intent.category.LAUNCHER', '1'], serial=serial)
+
+
+def back(serial):
+    _adb(['shell', 'input', 'keyevent', '4'], serial=serial)
+
+
+def wait_activity(serial, name, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        if name in current_activity(serial):
+            return True
+        time.sleep(0.5)
+    return False
