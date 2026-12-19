@@ -8,6 +8,7 @@
 
 依赖同目录的 pda.py（复用其 adb 查找逻辑）。
 """
+import os
 import subprocess
 import time
 import re
@@ -146,3 +147,102 @@ def wait_activity(serial, name, timeout=10):
             return True
         time.sleep(0.5)
     return False
+
+
+# ——————————————————————————————————————————————————————————
+# 流程运行器：按 flows.py 的步骤定义，在设备上一步步执行。
+# 电脑按"已知信息"自动驱动；遇到现场封签录入、TMS 提交点、扫描枪步骤时
+# 停下，把控制权交回界面，由操作员处理后再继续。
+# ——————————————————————————————————————————————————————————
+
+# run_step 的返回里 pause 的取值：
+PAUSE_SEAL = 'seal'      # 需要现场录入真实封签号
+PAUSE_COMMIT = 'commit'  # TMS 提交点，等操作员确认
+PAUSE_SCAN = 'scan'      # 等操作员用扫描枪扫箱号/袋号
+PAUSE_PHOTO = 'photo'    # 相册里选好照片后由操作员确认
+
+
+def inputs_from_task(task):
+    """把调度系统的一条 DMS 任务（dms_tasks 行，dict 或 sqlite Row）转成流程输入。
+    现场字段（封签号等）不在这里，执行时再录。"""
+    def g(k):
+        try:
+            return task[k]
+        except (KeyError, IndexError, TypeError):
+            return ''
+    return {
+        'truck_no': g('task_id') or g('truck') or '',
+        'vehicle_type': g('vehicle_type') or '',
+    }
+
+
+def run_step(serial, step, inputs, bol_image=None, confirmed=False):
+    """执行一个步骤。返回 dict：
+      {'done': True}                 已完成
+      {'pause': PAUSE_*, 'step':..., 'prompt':...}  需要操作员介入
+      {'error': '...'}               出错
+    对 commit / 现场封签 / 扫描 / 照片步骤：第一次调用返回 pause；
+    界面处理好后（封签填进 inputs['seal_no']、或 confirmed=True）再调一次，即真正执行。
+    """
+    act = step.get('action')
+    try:
+        if act == 'launch_home':
+            launch(serial)
+            time.sleep(1)
+            for _ in range(3):
+                if 'MainActivity' in current_activity(serial):
+                    break
+                back(serial)
+                time.sleep(0.4)
+            launch(serial)
+            return {'done': True}
+
+        if act == 'input':
+            val = inputs.get(step.get('value'))
+            if not val:
+                # 没有预置值（如封签号）→ 需要现场录入
+                return {'pause': PAUSE_SEAL, 'step': step, 'field': step.get('field', 'etInput'),
+                        'prompt': step.get('title', '请录入')}
+            tap_by(serial, id=step.get('field', 'etInput'))
+            input_text(serial, str(val))
+            return {'done': True}
+
+        if act in ('tap', 'confirm'):
+            if step.get('commit') and not confirmed:
+                return {'pause': PAUSE_COMMIT, 'step': step,
+                        'prompt': step.get('title', '确认提交？')}
+            by = step.get('by', 'text')
+            tap_by(serial, **{by: step['target']})
+            return {'done': True}
+
+        if act == 'photo':
+            if not confirmed:
+                if bol_image:
+                    try:
+                        pda.push_file(bol_image, os.path.basename(bol_image), serial=serial)
+                    except Exception as e:  # noqa
+                        return {'error': 'BOL 推送失败：%s' % e}
+                # 打开加图 → 选择相册图片
+                try:
+                    tap_by(serial, id='ivImgAdd', timeout=4)
+                except GofoError:
+                    pass
+                try:
+                    tap_by(serial, text='选择相册图片', timeout=4)
+                except GofoError:
+                    pass
+                return {'pause': PAUSE_PHOTO, 'step': step,
+                        'prompt': step.get('title', '在相册里选好照片后确认')}
+            return {'done': True}
+
+        if act == 'scan':
+            if not confirmed:
+                return {'pause': PAUSE_SCAN, 'step': step,
+                        'prompt': step.get('title', '用扫描枪扫描后确认')}
+            return {'done': True}
+
+        return {'error': '未知动作 %r' % act}
+    except GofoError as e:
+        return {'error': str(e)}
+    except Exception as e:  # noqa
+        return {'error': '%s: %s' % (type(e).__name__, e)}
